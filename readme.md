@@ -10,17 +10,28 @@ Open the live site at **https://mega-holdings.github.io/dictator/** in a current
 2. **Sending laptop:** paste the code (or open a file), turn the volume up, and press **Test beep**. The receiving page shows "Hearing a CodeCast tone" when the beep gets through.
 3. Press **Send as sound**. The receiving page fills in its pieces and shows the code with **✓ VERIFIED** once every piece is in. It then stops listening by itself.
 
+The speed is set to **Turbo** (new in v3): put the laptops close together, ideally within about half a metre. If Turbo does not get through, choose **Fast**, **Normal** or **Safe**, which are slower but cope with more distance, noise and echo.
+
 Leave **Keep repeating** ticked if the room is noisy: the receiver keeps the pieces it already has and only needs the missing ones on the next round.
 
 ## The three ways to send
 
 | Way | How it works | Speed for ~1,500 characters |
 |---|---|---|
-| Sound signal (new) | Short beeps at 48 pitches, each piece protected by Reed-Solomon error correction and a checksum | Fast about 2 min, Normal about 3 min, Safe about 4½ min |
+| Sound signal, Turbo (v3, laptops close together) | 2000 pitches at once in long chords, 2 bits per pitch; every second round is a sturdier 1-bit backup | About 3.4 s (backup round 5.5 s) |
+| Sound signal, Fast / Normal / Safe (v2) | Short beeps at 48 pitches, each piece protected by Reed-Solomon error correction and a checksum | Fast about 2 min, Normal about 3 min, Safe about 4½ min |
 | Spoken words + page listener (new) | The sender speaks code words; the receiving page's own speech recognition types and checks them | About 12 min |
 | Spoken words + Windows voice typing (v1) | Same words, typed by Windows voice typing (Win+H) into the transcript box | About 12 min |
 
 All three end with the same SHA-256 check over the whole code, so a misheard part is rejected rather than silently changing the code.
+
+## How Turbo works
+
+Instead of one beep at a time, Turbo plays 2000 pitches together (1,500 to 6,500 Hz, 2.5 Hz apart) as one chord lasting about half a second. Each pitch carries its information in how far its wave has shifted since the previous chord, so the colouring of the speaker, microphone and room cancels out. Each chord begins with 0.125 s of settling time in which the room's echo of the previous chord dies down; only the last 0.4 s is listened to. A short rising sweep at the start and end of each burst lets the receiver measure how much the two laptops' sound-card clocks disagree and correct for it.
+
+A burst carries 4 pieces of 191 bytes. Every piece has 48 bytes of Reed-Solomon repair data and a CRC-32 check, and the whole transfer still has to pass the SHA-256 check, exactly as in v2. With **Keep repeating** ticked, rounds alternate between the fastest version (2 bits per pitch) and a sturdier backup (1 bit per pitch); the receiver combines pieces from both.
+
+Measured on the same simulated laptops (clean recording), Daniel's 988-character calculator script: Turbo 1.7 s, Fast 69 s, Normal 104 s, Safe 155 s. That is about 60 times faster than Normal and 40 times faster than Fast.
 
 ## Why the receiving laptop did not hear anything in v1
 
@@ -41,4 +52,4 @@ The v1 receiving page never switched the microphone on itself. It only had a tex
 
 ## Testing
 
-The sound modem was tested in simulated rooms (laptop speaker, echo, babble and white noise, microphone clock drift, 16–48 kHz microphones) and the whole page was tested end to end in a simulated browser with a fake speaker and microphone. See the pull request for results.
+The sound modem was tested in simulated rooms (laptop speaker, echo, babble and white noise, microphone clock drift, 16–48 kHz microphones) and the whole page was tested end to end in a simulated browser with a fake speaker and microphone. `dev/tests/turbo_rooms.sh` checks Turbo in close-range rooms. See the pull requests for results.
