@@ -1,0 +1,17 @@
+<script>
+'use strict';
+// The 16 deliberately ordinary English words encode hexadecimal nibbles in order.
+const DICT=['apple','basket','candle','dolphin','eagle','forest','garden','hammer','island','jacket','kitten','lemon','marble','needle','orange','pumpkin'];
+const BYWORD=new Map(DICT.map((w,i)=>[w,i]));
+const MAGIC=[67,67,49,33]; // CC1!
+const encoder=new TextEncoder(),decoder=new TextDecoder('utf-8',{fatal:true});
+const $=id=>document.getElementById(id);
+let rawSource=null, rawSourceView=null, encodedWords=[], capturedSource='', receiverBytes=null, speechTokens=[], speechAt=0, speechActive=false, speechPause=false, speechEpoch=0, speechTimer=null, speechLabel='';
+
+function alertStatus(el,msg,kind='') {el.textContent=msg;el.className='status'+(kind?' '+kind:'');}
+function switchTab(name){for(const id of ['send','receive','help']){$(id).classList.toggle('active',id===name);$('tab-'+id).classList.toggle('active',id===name);$('tab-'+id).setAttribute('aria-selected',String(id===name));}window.scrollTo({top:0,behavior:'smooth'});}
+for(const id of ['send','receive','help'])$('tab-'+id).addEventListener('click',()=>switchTab(id));
+function u32(n){return [(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255];}
+function readU32(bytes,at){return ((bytes[at]*0x1000000)+(bytes[at+1]<<16)+(bytes[at+2]<<8)+bytes[at+3])>>>0;}
+function concat(arrays){const out=new Uint8Array(arrays.reduce((a,b)=>a+b.length,0));let i=0;for(const a of arrays){out.set(a,i);i+=a.length;}return out;}
+function bytesToW

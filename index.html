@@ -4,86 +4,597 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>CodeCast — Code-to-Voice Transfer</title>
+<title>CodeCast — move code between laptops with sound</title>
 <style>
 :root{--bg:#09111d;--card:#111e30;--card2:#14263b;--line:#2a4059;--ink:#e8f3fa;--muted:#a8bfd0;--accent:#59d9c4;--accent2:#78b8ff;--danger:#ffbcad;--good:#a4f1c9}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#183448 0%,var(--bg) 43%);font:15px/1.55 system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:var(--ink);min-height:100vh}button,select,input,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--line);padding:10px 14px;border-radius:10px;background:#23354a;color:var(--ink);font-weight:650}button:hover:not(:disabled){filter:brightness(1.16)}button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:var(--accent);border-color:var(--accent);color:#042427}.blue{background:#225183;border-color:#3b83be}.quiet{background:transparent}.danger{color:var(--danger)}header{border-bottom:1px solid var(--line);background:#0c1926dd}.header-inner{max-width:1190px;margin:auto;display:flex;justify-content:space-between;align-items:center;padding:22px 24px;gap:20px;flex-wrap:wrap}.logo{display:flex;align-items:center;gap:12px}.emblem{width:47px;height:47px;display:grid;place-items:center;background:var(--accent);border-radius:13px;color:#07353c;font-weight:900;font-size:24px}.brand{font-size:25px;font-weight:800;letter-spacing:-.7px}.sub{font-size:12px;color:var(--muted)}.offline{font-size:12px;padding:6px 11px;border:1px solid #427562;border-radius:30px;color:var(--good)}main{max-width:1190px;margin:28px auto;padding:0 24px 45px}.intro h1{font-size:clamp(22px,4vw,32px);letter-spacing:-.8px;margin:0 0 8px}.intro p{color:var(--muted);margin:0 0 21px;max-width:880px}.tabs{display:flex;gap:9px;margin:22px 0}.tabs button{padding:11px 20px}.tabs button.active{background:var(--accent2);color:#081a2a;border-color:var(--accent2)}.panel{display:none}.panel.active{display:block}.columns{display:grid;grid-template-columns:1.25fr .75fr;gap:20px}.card{background:linear-gradient(160deg,var(--card),#0e1a2c);border:1px solid var(--line);border-radius:16px;padding:21px;margin-bottom:20px;min-width:0;box-shadow:0 7px 22px #00000015}.card h2{font-size:18px;margin:0 0 7px}.card h3{font-size:15px;margin:0 0 8px}.muted{color:var(--muted)}.small{font-size:12.5px}.controls{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.code{background:#070f1a;border:1px solid #36506a;color:#d8f5e9;border-radius:11px;width:100%;min-height:300px;resize:vertical;padding:15px;line-height:1.45;font:13px/1.5 Consolas,"Cascadia Code",monospace;tab-size:4;white-space:pre;spellcheck:false}.receiver{min-height:255px;color:#e7eafc}.code-out{min-height:215px}.card label{display:block;color:var(--muted);font-size:13px;margin-bottom:5px}.settings{display:grid;grid-template-columns:1fr 1fr;gap:13px}select,input[type="number"]{width:100%;border:1px solid var(--line);border-radius:9px;background:var(--card2);color:var(--ink);padding:9px}.settings input[type="range"]{width:100%;accent-color:var(--accent)}.meter{height:8px;background:#263a50;border-radius:20px;overflow:hidden;margin:8px 0}.meter div{height:100%;background:var(--accent);width:0;transition:width .2s}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.stat{padding:12px;background:var(--card2);border-radius:10px;border:1px solid var(--line)}.stat strong{font-size:20px;display:block;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.stat span{font-size:12px;color:var(--muted)}.notice{border-left:3px solid var(--accent2);background:#172a3e;padding:12px 14px;border-radius:7px;color:var(--muted)}.notice b{color:var(--ink)}.status{min-height:47px;padding:10px 12px;border:1px solid #31536a;background:#13263a;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}.status.error{border-color:#925758;color:#ffd1c3;background:#321e29}.status.success{border-color:#368367;color:#b9f5d6;background:#142d2c}.pad{padding-top:12px}.words{white-space:pre-wrap;font:13px/1.65 Consolas,monospace;max-height:190px;overflow:auto;color:#c7dbe6;word-break:break-word}.step{display:flex;gap:12px;margin:18px 0}.circle{flex-shrink:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#082d30;font-weight:800}.step p{margin:0}.step strong{display:block;margin-bottom:2px}.hidden{display:none!important}.note-footer{color:#93adc2;margin-top:25px;font-size:12px;text-align:center}a{color:#8ed9ff}kbd{font:12px Consolas,monospace;color:#071625;background:#c9dae9;padding:3px 6px;border-radius:4px}.copyhint{color:var(--muted);font-size:12px}.toggle{display:flex;align-items:center;gap:8px}.toggle input{accent-color:var(--accent)}@media(max-width:850px){.columns{grid-template-columns:1fr}.settings{grid-template-columns:1fr 1fr}}@media(max-width:520px){.settings{grid-template-columns:1fr}.card{padding:15px}.stats{grid-template-columns:1fr}.header-inner{padding:16px}.tabs button{padding:10px 13px}}
+.tag{font-size:11px;font-weight:700;vertical-align:middle;margin-left:6px;padding:2px 8px;border-radius:20px;background:#1f4b44;color:var(--good);border:1px solid #427562}.quietag{background:#23354a;color:var(--muted);border-color:var(--line)}.banner{max-width:1190px;margin:0 0 16px;padding:12px 16px;border-radius:10px;background:#3a2f12;border:1px solid #8a6d22;color:#ffe3a3;font-weight:650;cursor:pointer}.level div{background:linear-gradient(90deg,var(--accent),#ffd36b)}.pieces{display:flex;flex-wrap:wrap;gap:4px;margin-top:12px}.pieces span{width:14px;height:14px;border-radius:3px;background:#263a50;border:1px solid var(--line)}.pieces span.got{background:var(--good);border-color:var(--good)}.good{color:var(--good)}.checklist{margin:0;padding-left:20px;color:var(--muted)}.checklist li{margin-bottom:8px}.checklist b{color:var(--ink)}
 </style>
 </head>
 <body>
-<header><div class="header-inner"><div class="logo"><div class="emblem">&lt;/&gt;</div><div><div class="brand">CodeCast <span class="sub">v1.0</span></div><div class="sub">Voice bridge for source code</div></div></div><span class="offline">● Self-contained • no account required</span></div></header>
+<header><div class="header-inner"><div class="logo"><div class="emblem">&lt;/&gt;</div><div><div class="brand">CodeCast <span class="sub">v2.0</span></div><div class="sub">Move code between laptops with sound</div></div></div><span class="offline">● Runs in your browser • nothing to install</span></div></header>
 <main>
-<div class="intro"><h1>Move code between computers — using speech.</h1><p>Select your code, let this computer speak it, and use Microsoft voice typing on the other computer. Choose fast direct commands, or an exact-transfer mode that checks whether every byte survived.</p></div>
-<div class="tabs" role="tablist" aria-label="CodeCast pages"><button class="active" id="tab-send" role="tab" aria-selected="true" aria-controls="send">1 · Send code</button><button id="tab-receive" role="tab" aria-selected="false" aria-controls="receive">2 · Receive code</button><button id="tab-help" role="tab" aria-selected="false" aria-controls="help">How it works</button></div>
-<section id="send" class="panel active" role="tabpanel" aria-labelledby="tab-send">
-<div class="columns"><div>
-<div class="card"><h2>Source code</h2><p class="muted small">Paste code or open a file. If you highlight just part of the text below, only that selection is transmitted.</p><textarea id="source" class="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Source code editor" placeholder="// Highlight code and paste it here (Ctrl+V)\nfunction greet(name) {\n  return `Hello, ${name}!`;\n}"></textarea><div class="controls pad"><button id="paste" class="blue">Paste from clipboard</button><button id="choosefile">Open code file</button><input class="hidden" id="file" type="file" accept=".py,.js,.jsx,.ts,.tsx,.java,.cs,.cpp,.c,.h,.hpp,.rs,.go,.json,.xml,.html,.css,.sql,.yaml,.yml,.sh,.ps1,.txt,.md,*/*"><button id="sample" class="quiet">Load sample</button><button id="clear" class="quiet danger">Clear</button></div><p class="copyhint">To copy from VS Code, Notepad or another editor: highlight → <kbd>Ctrl</kbd>+<kbd>C</kbd> → click here → <kbd>Ctrl</kbd>+<kbd>V</kbd>.</p></div>
-<div class="card"><h2>Transmission mode</h2><div class="notice"><b>Verified transfer (recommended):</b> Each byte becomes a sequence of recognizable words. The receiver decodes the words and compares SHA-256 checksums. A mismatched transcript is rejected instead of silently changing your code.</div><div class="controls pad"><button id="prepare" class="primary">Prepare verified transmission</button><button id="play" disabled>▶ Speak verified words</button><button id="quick" class="blue">▶ Speak direct commands</button></div><div class="controls pad"><button id="pause" disabled>⏸ Pause</button><button id="stop" disabled>■ Stop</button><button id="copywords" disabled>Copy codewords</button></div><div class="meter" aria-label="Speech playback progress"><div id="progress"></div></div><div id="playstatus" class="status" role="status" aria-live="polite">Ready. Choose a mode above.</div></div>
-<div class="card"><h2>Verified transmission details</h2><div class="stats"><div class="stat"><strong id="statbytes">—</strong><span>Original bytes</span></div><div class="stat"><strong id="statwords">—</strong><span>Spoken codewords</span></div><div class="stat"><strong id="statminutes">—</strong><span>Approx. dictation time</span></div><div class="stat"><strong id="statsha">—</strong><span>SHA-256 · first 12 digits</span></div></div><details class="pad"><summary>Show exact words to be spoken</summary><div class="words" id="wordspreview"></div></details></div>
-</div><aside><div class="card"><h2>Speech settings</h2><div class="settings"><div style="grid-column:1/-1"><label for="voice">English speaking voice</label><select id="voice"><option value="">Default system voice</option></select></div><div><label for="rate">Speech rate: <b id="ratevalue">0.85×</b></label><input id="rate" type="range" min="0.6" max="1.5" step="0.05" value="0.85"></div><div><label for="wordsperchunk">Words per phrase</label><select id="wordsperchunk"><option>6</option><option selected>10</option><option>14</option><option>20</option></select></div><div><label for="interval">Pause between phrases</label><select id="interval"><option value="100">0.1 sec</option><option selected value="350">0.35 sec</option><option value="650">0.65 sec</option><option value="1100">1.1 sec</option></select></div></div><p class="muted small">Start with 0.85× speech speed and 10 words per phrase. Slow the voice down if Microsoft misses words.</p></div><div class="card"><h2>On the other Windows PC</h2><div class="step"><span class="circle">1</span><p>Open <b>this same CodeCast.html file</b> on the receiving PC.</p></div><div class="step"><span class="circle">2</span><p>Choose <b>Receive code</b>, click in the transcript box, and press <kbd>Win</kbd>+<kbd>H</kbd>.</p></div><div class="step"><span class="circle">3</span><p>Begin speaking from this PC. Keep its speaker close to the receiving PC's microphone.</p></div><div class="step"><span class="circle">4</span><p>Click <b>Decode & verify</b>. Copy or save the reconstructed code.</p></div><div class="notice small">Turn off automatic punctuation and, if available, Fluid dictation on the receiving PC. Neither machine uploads the code to a CodeCast server, but Microsoft voice typing itself uses online recognition.</div></div></aside></div></section>
-<section id="receive" class="panel" role="tabpanel" aria-labelledby="tab-receive"><div class="columns"><div><div class="card"><h2>Microsoft dictation transcript</h2><p class="muted small">Click the box, activate Microsoft voice typing (<kbd>Win</kbd>+<kbd>H</kbd>), and let the sender speak the verified words. You can also paste a transcript here.</p><textarea id="transcript" class="code receiver" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="Microsoft will type the spoken words here: apple garden lemon ..."></textarea><div class="controls pad"><button id="decode" class="primary">Decode & verify</button><button id="cleartranscript" class="quiet">Clear transcript</button></div><div id="recstatus" class="status pad" role="status" aria-live="polite" style="margin-top:12px">Waiting for transcript. No code will be accepted without a valid SHA-256 match.</div></div><div class="card"><h2>Recovered source code</h2><textarea id="recovered" class="code code-out" spellcheck="false" readonly aria-label="Recovered exact source code" placeholder="Verified source code appears here."></textarea><div class="controls pad"><button id="copycode" disabled>Copy verified code</button><button id="savecode" disabled class="blue">Save code to file</button></div></div></div><aside><div class="card"><h2>Verification</h2><div class="stats"><div class="stat"><strong id="recvwords">0</strong><span>Recognized codewords</span></div><div class="stat"><strong id="recvignored">0</strong><span>Other transcribed words</span></div><div class="stat"><strong id="recvbytes">—</strong><span>Recovered original bytes</span></div><div class="stat"><strong id="recvsha">—</strong><span>SHA-256 match</span></div></div><p class="muted small pad">A failed verification normally means Microsoft misheard, omitted, or repeated words. Correct the transcript and try again. This prevents undetected changes; it cannot force Microsoft to transcribe every word correctly.</p></div><div class="card"><h2>Receiver tips</h2><p class="muted">Use English (United States), a quiet room, and a steady audio level. If the speech recognizer stops, activate it again before playback continues.</p><p class="muted">Do not paste the spoken word sequence directly into your IDE. Let CodeCast <b>decode and verify</b> it first.</p></div></aside></div></section>
-<section id="help" class="panel" role="tabpanel" aria-labelledby="tab-help"><div class="card"><h2>Two ways to move code with Microsoft dictation</h2><div class="step"><span class="circle">1</span><p><strong>Direct command mode · faster, best effort</strong>Reads identifiers and names punctuation (“open parenthesis”, “equals sign”, “new line”, etc.). Microsoft may still alter capitalization, spacing, indentation, quote marks, symbols and even some words. Use it only if you'll review and repair the result. It cannot guarantee exact code.</p></div><div class="step"><span class="circle">2</span><p><strong>Verified transfer mode · slower, integrity-checked</strong>Encodes the exact highlighted text as UTF-8, optionally compresses it, attaches a SHA-256 digest, then speaks the binary as a controlled 16-word vocabulary. The receiving app converts the transcript to bytes, decompresses it, and checks the original SHA-256. If it says VERIFIED, the code text matches the original at the byte level (barring an astronomically unlikely SHA-256 collision).</p></div><h3>How to use it</h3><p>On computer A, open this file with Chrome or Microsoft Edge. Highlight and copy a code snippet from any editor, then paste it into <b>Send code</b>. You can also highlight only a subsection inside the sender editor. Click <b>Prepare verified transmission</b>.</p><p>On computer B, open this same file and select <b>Receive code</b>. Focus the transcript box and press <kbd>Win</kbd>+<kbd>H</kbd>. Place the computers close enough for a clear speaker-to-microphone path. Start <b>Speak verified words</b> on computer A. On computer B, click <b>Decode & verify</b>, then copy or save the verified result.</p><h3>Limitations and privacy</h3><p>The speech-recognition system may change or omit words; when that happens, the integrity check will fail and a retry or manual transcript correction is necessary. Verified mode can be slow for larger files. This app runs locally and has no network calls, cloud API, login or installation; however <b>Microsoft voice typing (Win+H) uses Microsoft's online recognition service</b> and installed browser voices may have different processing policies. Do not use voice typing for confidential source code without checking your organization's data-handling rules.</p><p>CodeCast transfers exact <b>text</b> including the line endings captured by the sender, tabs, capitalization, and Unicode when verification succeeds. Browser text controls can normalize CRLF to LF after editing; it does not transfer the original file's byte-order mark, original non-UTF-8 file encoding, filename, or file permissions.</p><h3>Requirements</h3><p>Two Windows computers (Windows 10/11, subject to voice typing availability), current Edge or Chrome, microphone for the receiving computer and speakers for the sending computer. No Python, Node.js, setup program, or paid subscription required to run CodeCast. Dictation requires Microsoft's supported language and network connection.</p></div></section>
-<div class="note-footer">CodeCast 1.0 • Local HTML application • No telemetry • No remote code execution • Data not sent to a CodeCast service</div>
+<div class="intro"><h1>Move code between two laptops — using sound.</h1><p>Open this same page on both laptops. The sending laptop plays the code through its speaker; the receiving laptop listens with its microphone, rebuilds the code and checks every byte with a SHA-256 fingerprint before it lets you copy it.</p></div>
+<div id="banner" class="banner hidden" role="alert"></div>
+<div class="tabs" role="tablist" aria-label="CodeCast pages"><button class="active" id="tab-send" role="tab" aria-selected="true" aria-controls="send">Send code</button><button id="tab-receive" role="tab" aria-selected="false" aria-controls="receive">Receive code</button><button id="tab-help" role="tab" aria-selected="false" aria-controls="help">Help</button></div>
+
+<section id="send" class="panel active" role="tabpanel" aria-labelledby="tab-send"><div class="columns"><div>
+<div class="card"><h2>Source code</h2><p class="muted small">Paste code or open a file. If you highlight just part of the text below, only that selection is sent.</p>
+<textarea id="source" class="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Source code editor" placeholder="// Paste your code here (Ctrl+V)&#10;function greet(name) {&#10;  return `Hello, ${name}!`;&#10;}"></textarea>
+<div class="controls pad"><button id="paste" class="blue">Paste from clipboard</button><button id="choosefile">Open code file</button><input class="hidden" id="file" type="file" accept=".py,.js,.jsx,.ts,.tsx,.java,.cs,.cpp,.c,.h,.hpp,.rs,.go,.json,.xml,.html,.css,.sql,.yaml,.yml,.sh,.ps1,.txt,.md,*/*"><button id="sample" class="quiet">Load sample</button><button id="clear" class="quiet danger">Clear</button></div>
+<p class="copyhint">To copy from VS Code, Notepad or another editor: highlight → <kbd>Ctrl</kbd>+<kbd>C</kbd> → click here → <kbd>Ctrl</kbd>+<kbd>V</kbd>.</p></div>
+
+<div class="card"><h2>1. Send as a sound signal <span class="tag">recommended</span></h2>
+<div class="notice"><b>Fast and exact.</b> The code is turned into short beeps (like a fax machine or a modem). The receiving page does the listening itself, repairs small mistakes on its own and only accepts the code if the SHA-256 check matches. No internet or voice typing needed.</div>
+<div class="settings pad">
+<div><label for="txspeed">Speed</label><select id="txspeed"><option value="fast">Fast · quiet room</option><option value="normal" selected>Normal</option><option value="safe">Safe · noisy or echoey room</option></select></div>
+<div><label for="txvolume">Beep loudness: <b id="txvolumevalue">80%</b></label><input id="txvolume" type="range" min="0.1" max="1" step="0.05" value="0.8"></div>
+<div id="txspeakerbox" class="hidden" style="grid-column:1/-1"><label for="txspeaker">Speaker to play through</label><select id="txspeaker"><option value="">Default speaker</option></select></div>
+</div>
+<label class="toggle pad"><input type="checkbox" id="txrepeat" checked> Keep repeating until I press Stop (the receiver fills in anything it missed on the next round)</label>
+<div class="controls pad"><button id="txplay" class="primary">▶ Send as sound</button><button id="txtest">Test beep</button><button id="txstop" disabled>■ Stop</button><button id="txwav" class="quiet">Save as sound file (.wav)</button></div>
+<div class="meter" aria-label="Sound sending progress"><div id="txprogress"></div></div>
+<div id="txstatus" class="status" role="status" aria-live="polite">Ready. Open “Receive code” on the other laptop and press “Start listening” there first.</div>
+</div>
+
+<div class="card"><h2>2. Send as spoken words <span class="tag quietag">slower</span></h2>
+<div class="notice"><b>Verified words:</b> each byte becomes two ordinary words (apple, basket, candle…). The receiving page can type them itself with the browser's speech recognition, or you can use Windows voice typing (<kbd>Win</kbd>+<kbd>H</kbd>). A wrong word is caught by the SHA-256 check instead of silently changing your code.</div>
+<div class="controls pad"><button id="prepare" class="blue">Prepare verified words</button><button id="play" disabled>▶ Speak verified words</button><button id="quick" class="quiet">▶ Speak direct commands (not exact)</button></div>
+<div class="controls pad"><button id="pause" disabled>⏸ Pause</button><button id="stop" disabled>■ Stop</button><button id="copywords" disabled>Copy code words</button></div>
+<div class="meter" aria-label="Speech playback progress"><div id="progress"></div></div>
+<div id="playstatus" class="status" role="status" aria-live="polite">Ready.</div>
+</div>
+
+<div class="card"><h2>Transfer details</h2><div class="stats">
+<div class="stat"><strong id="statbytes">—</strong><span>Original bytes</span></div>
+<div class="stat"><strong id="statsha">—</strong><span>SHA-256 · first 12 digits</span></div>
+<div class="stat"><strong id="stattone">—</strong><span>Sound signal · pieces and time per round</span></div>
+<div class="stat"><strong id="statwords">—</strong><span>Spoken words · count and time</span></div>
+</div><details class="pad"><summary>Show exact words to be spoken</summary><div class="words" id="wordspreview"></div></details></div>
+</div>
+
+<aside>
+<div class="card"><h2>On the receiving laptop</h2>
+<div class="step"><span class="circle">1</span><p>Open <b>this same page</b> in Chrome or Edge and choose <b>Receive code</b>.</p></div>
+<div class="step"><span class="circle">2</span><p>Press <b>Start listening</b> and choose <b>Allow</b> when the browser asks to use the microphone. Talk for a second: the sound bar should move.</p></div>
+<div class="step"><span class="circle">3</span><p>On this laptop press <b>Test beep</b>. The other page should say it heard it.</p></div>
+<div class="step"><span class="circle">4</span><p>Press <b>Send as sound</b>. Keep the laptops 20–50 cm apart with this speaker facing the other microphone. The code appears there by itself when every byte checks out.</p></div>
+<div class="notice small">A web page can’t turn up your laptop’s volume or change Windows sound settings. Turn the sending laptop’s volume up yourself; this page shows you which microphone it is using and how loud it hears things.</div>
+</div>
+<div class="card"><h2>Spoken-word settings</h2><div class="settings">
+<div style="grid-column:1/-1"><label for="voice">English speaking voice</label><select id="voice"><option value="">Default system voice</option></select></div>
+<div><label for="rate">Speech rate: <b id="ratevalue">0.85×</b></label><input id="rate" type="range" min="0.6" max="1.5" step="0.05" value="0.85"></div>
+<div><label for="wordsperchunk">Words per phrase</label><select id="wordsperchunk"><option>6</option><option selected>10</option><option>14</option><option>20</option></select></div>
+<div><label for="interval">Pause between phrases</label><select id="interval"><option value="100">0.1 sec</option><option selected value="350">0.35 sec</option><option value="650">0.65 sec</option><option value="1100">1.1 sec</option></select></div>
+</div><p class="muted small">Start with 0.85× and 10 words per phrase. Slow the voice down if words are missed.</p></div>
+</aside></div></section>
+
+<section id="receive" class="panel" role="tabpanel" aria-labelledby="tab-receive"><div class="columns"><div>
+<div class="card"><h2>Listen</h2>
+<p class="muted small">This page switches on the microphone itself. It listens for the sound signal and, if you tick the box, also types spoken code words.</p>
+<div class="settings">
+<div style="grid-column:1/-1"><label for="rxmic">Microphone</label><select id="rxmic"><option value="">Default microphone</option></select></div>
+</div>
+<label class="toggle pad"><input type="checkbox" id="rxspeech"> Also type spoken words (Chrome/Edge; uses the browser's online speech service)</label>
+<div class="controls pad"><button id="rxstart" class="primary">🎤 Start listening</button><button id="rxstop" disabled>Stop listening</button><button id="rxfile" class="quiet">Decode a sound file</button><input class="hidden" id="rxfileinput" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm"></div>
+<label class="small muted" style="display:block;margin-top:12px">Microphone sound level</label>
+<div class="meter level" aria-label="Microphone sound level"><div id="rxlevel"></div></div>
+<div id="rxhear" class="small muted">Microphone is off.</div>
+<div id="rxpieces" class="pieces" aria-label="Pieces received"></div>
+<div id="rxstatus" class="status pad" role="status" aria-live="polite" style="margin-top:12px">Press “Start listening”. Nothing is accepted without a matching SHA-256 check.</div>
+</div>
+
+<div class="card"><h2>Spoken-word transcript</h2>
+<p class="muted small">Filled in automatically when “Also type spoken words” is on. You can also click here and use Windows voice typing (<kbd>Win</kbd>+<kbd>H</kbd>), or paste a transcript. It is checked automatically as words arrive.</p>
+<textarea id="transcript" class="code receiver" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="apple garden lemon ..."></textarea>
+<div id="interim" class="small muted"></div>
+<div class="controls pad"><button id="decode" class="blue">Decode &amp; verify words</button><button id="cleartranscript" class="quiet">Clear transcript</button></div>
+</div>
+
+<div class="card"><h2>Recovered source code</h2>
+<textarea id="recovered" class="code code-out" spellcheck="false" readonly aria-label="Recovered exact source code" placeholder="Verified source code appears here."></textarea>
+<div class="controls pad"><button id="copycode" disabled>Copy verified code</button><button id="savecode" disabled class="blue">Save code to file</button><button id="rxreset" class="quiet">Start a new transfer</button></div>
+</div>
+</div>
+
+<aside>
+<div class="card"><h2>Verification</h2><div class="stats">
+<div class="stat"><strong id="recvwords">0</strong><span>Recognised code words</span></div>
+<div class="stat"><strong id="recvignored">0</strong><span>Other transcribed words</span></div>
+<div class="stat"><strong id="recvbytes">—</strong><span>Recovered original bytes</span></div>
+<div class="stat"><strong id="recvsha">—</strong><span>SHA-256 match</span></div>
+</div></div>
+<div class="card"><h2>If nothing is heard</h2>
+<ol class="checklist">
+<li>Use <b>Chrome</b> or <b>Edge</b>, and open the page from its <b>https://</b> link or as a file. Browsers block the microphone on plain <b>http://</b> pages.</li>
+<li>Press <b>Start listening</b> and choose <b>Allow</b>. If you blocked it before: click the icon left of the address bar → <b>Microphone</b> → <b>Allow</b>, then reload.</li>
+<li>Windows: <b>Settings → Privacy &amp; security → Microphone</b>: turn on <b>Microphone access</b> and <b>Let desktop apps access your microphone</b>.</li>
+<li>Pick the right <b>Microphone</b> above. Talk: the level bar must move. If it doesn’t, pick another one.</li>
+<li>On the sending laptop turn the volume up (70–100%) and press <b>Test beep</b>.</li>
+<li>Noisy or echoey room? Choose <b>Safe</b> speed on the sender.</li>
+</ol></div>
+</aside></div></section>
+
+<section id="help" class="panel" role="tabpanel" aria-labelledby="tab-help"><div class="card">
+<h2>Three ways to move code</h2>
+<div class="step"><span class="circle">1</span><p><strong>Sound signal · recommended, exact</strong>The code is packed (zipped when that makes it smaller), cut into pieces of 48 bytes and played as beeps. Each beep is one of 16 pitches and carries 4 bits. Every piece carries 16 bytes of Reed-Solomon repair data, so up to 8 wrongly heard bytes per piece are fixed automatically, plus a CRC-32 check. The receiver collects pieces in any order, over as many repeats as needed, then checks the SHA-256 fingerprint of the whole text. Fast ≈ 7.7, Normal ≈ 5.1, Safe ≈ 3.4 bytes of packed code per second.</p></div>
+<div class="step"><span class="circle">2</span><p><strong>Spoken verified words · slower, exact when it passes</strong>Each byte becomes two of 16 ordinary words. The receiving page can listen and type them itself (browser speech recognition, Chrome and Edge, needs internet), or you can use Windows voice typing. Close mis-hearings such as “kitchen” for “kitten” are accepted; anything else must pass the SHA-256 check.</p></div>
+<div class="step"><span class="circle">3</span><p><strong>Direct commands · best effort</strong>Reads names and punctuation aloud (“open parenthesis”…). Voice typing may change spacing, capitals and symbols, so check the result by hand.</p></div>
+<h3>Why the receiving laptop didn’t hear anything before</h3>
+<p>Version 1 of this page never switched the microphone on by itself. It only showed a text box and relied on Windows voice typing (<kbd>Win</kbd>+<kbd>H</kbd>) to type into it. If the box wasn’t clicked first, voice typing wasn’t started, Windows had the microphone blocked or set to another device, or voice typing timed out during a pause, nothing was typed. Version 2 listens with its own microphone connection, shows the sound level so you can see it is hearing, and turns off the browser’s noise suppression, which otherwise treats steady beeps as background noise and removes them.</p>
+<h3>What a web page can and cannot do</h3>
+<p>It can ask for the microphone (you press Allow once), pick which microphone or speaker to use, and show how loud it hears things. It cannot change your laptop’s system volume or Windows sound settings, and it cannot start the microphone without one click from you the first time — browsers require that for your privacy.</p>
+<h3>Privacy</h3>
+<p>The sound signal and the checks run entirely inside the page; nothing is uploaded. Spoken-word recognition (browser or Windows voice typing) is done by Google’s or Microsoft’s online service, so don’t use that option for confidential code without checking your rules.</p>
+<h3>Limits</h3>
+<p>Up to 1 MB of text per transfer (small snippets are practical: about 1,500 characters of code take about 3 minutes at Normal speed). Line endings, tabs, capitals and Unicode arrive exactly; the file name, file permissions and non-UTF-8 encodings do not.</p>
+</div></section>
+<div class="note-footer">CodeCast 2.0 • One self-contained HTML file • No account, no server, no tracking</div>
 </main>
-<script>
+<script id="codecast-core">
+// CodeCast core: pure logic shared by the page and the offline tests (no page elements used here).
+const CodeCastCore=(()=>{
 'use strict';
-// The 16 deliberately ordinary English words encode hexadecimal nibbles in order.
+// ---------- 1. Shared packing (unchanged "CC1!" format, so old transcripts still decode) ----------
+// The 16 ordinary English words encode hexadecimal nibbles in order. Their first letters a..p are all different.
 const DICT=['apple','basket','candle','dolphin','eagle','forest','garden','hammer','island','jacket','kitten','lemon','marble','needle','orange','pumpkin'];
 const BYWORD=new Map(DICT.map((w,i)=>[w,i]));
 const MAGIC=[67,67,49,33]; // CC1!
-const encoder=new TextEncoder(),decoder=new TextDecoder('utf-8',{fatal:true});
-const $=id=>document.getElementById(id);
-let rawSource=null, rawSourceView=null, encodedWords=[], capturedSource='', receiverBytes=null, speechTokens=[], speechAt=0, speechActive=false, speechPause=false, speechEpoch=0, speechTimer=null, speechLabel='';
-
-function alertStatus(el,msg,kind='') {el.textContent=msg;el.className='status'+(kind?' '+kind:'');}
-function switchTab(name){for(const id of ['send','receive','help']){$(id).classList.toggle('active',id===name);$('tab-'+id).classList.toggle('active',id===name);$('tab-'+id).setAttribute('aria-selected',String(id===name));}window.scrollTo({top:0,behavior:'smooth'});}
-for(const id of ['send','receive','help'])$('tab-'+id).addEventListener('click',()=>switchTab(id));
+const HEADER=41, LIMIT=1000000;
+const enc=new TextEncoder(), dec=new TextDecoder('utf-8',{fatal:true});
 function u32(n){return [(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255];}
-function readU32(bytes,at){return ((bytes[at]*0x1000000)+(bytes[at+1]<<16)+(bytes[at+2]<<8)+bytes[at+3])>>>0;}
+function readU32(b,at){return ((b[at]*0x1000000)+(b[at+1]<<16)+(b[at+2]<<8)+b[at+3])>>>0;}
 function concat(arrays){const out=new Uint8Array(arrays.reduce((a,b)=>a+b.length,0));let i=0;for(const a of arrays){out.set(a,i);i+=a.length;}return out;}
-function bytesToWords(bytes){const out=[];for(const b of bytes){out.push(DICT[b>>4],DICT[b&15]);}return out;}
-function wordsToBytes(words){if(words.length%2)throw Error('Odd number of codewords: a word was lost or added.');const a=new Uint8Array(words.length/2);for(let i=0;i<words.length;i+=2)a[i/2]=(BYWORD.get(words[i])<<4)|BYWORD.get(words[i+1]);return a;}
-async function digest(bytes){if(!window.crypto||!crypto.subtle)throw Error('SHA-256 is unavailable. Open CodeCast.html in an up-to-date Microsoft Edge or Chrome browser.');return new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));}
 function hex(bytes){return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');}
-async function gzip(bytes){if(!('CompressionStream'in window))return null;const stream=new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'));return new Uint8Array(await new Response(stream).arrayBuffer());}
-async function gunzip(bytes){if(!('DecompressionStream'in window))throw Error('Your browser cannot decompress this transmission. Open in current Edge or Chrome.');const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));return new Uint8Array(await new Response(stream).arrayBuffer());}
-async function pack(source){const input=encoder.encode(source);if(input.length>1000000)throw Error('This audio transfer mode is limited to 1 MB of selected code. Use small snippets for practical playback.');const hash=await digest(input);let data=input,flag=0;try{const compressed=await gzip(input);if(compressed&&compressed.length<input.length){data=compressed;flag=1;}}catch(e){console.warn('Compression unavailable; falling back to raw data',e);}const header=new Uint8Array([...MAGIC,flag,...u32(input.length),...hash]);return {words:bytesToWords(concat([header,data])),original:input.length,payload:data.length,hash:hex(hash),compressed:!!flag};}
-async function unpack(words){const bytes=wordsToBytes(words);if(bytes.length<41)throw Error('Transcript is incomplete: fewer than 41 header bytes.');if(!MAGIC.every((b,i)=>bytes[i]===b))throw Error('Header mismatch: initial words were misheard, added or omitted. Check transcript beginning.');if(bytes[4]!==0&&bytes[4]!==1)throw Error('Invalid compression marker: one or more words were misheard.');const rawSize=readU32(bytes,5);if(rawSize>1000000)throw Error('Header size is invalid or corrupt.');const expected=bytes.slice(9,41);const packed=bytes.slice(41);let body;try{body=bytes[4]===1?await gunzip(packed):packed;}catch(e){throw Error('Compressed data is damaged or incomplete; correct or re-record the words. '+e.message);}if(body.length!==rawSize)throw Error('Length check failed: expected '+rawSize+' bytes, received '+body.length+'.');const actual=await digest(body);if(hex(actual)!==hex(expected))throw Error('SHA-256 MISMATCH: transcription changed the code. Code rejected. Correct the transcript and try again.');return {code:decoder.decode(body),bytes:body.length,hash:hex(actual)};}
-function normalizedToRawIndex(raw,position){let j=0,i=0;while(i<raw.length&&j<position){if(raw[i]==='\r'&&raw[i+1]==='\n'){i+=2;}else{i++;}j++;}return i;}
+async function digest(bytes){if(!globalThis.crypto||!crypto.subtle)throw Error('SHA-256 is unavailable. Open CodeCast in an up-to-date Chrome or Edge browser.');return new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));}
+async function gzip(bytes){if(!('CompressionStream'in globalThis))return null;const s=new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'));return new Uint8Array(await new Response(s).arrayBuffer());}
+async function gunzip(bytes){if(!('DecompressionStream'in globalThis))throw Error('This browser cannot decompress the transfer. Use current Chrome or Edge.');const s=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));return new Uint8Array(await new Response(s).arrayBuffer());}
+function bytesToWords(bytes){const out=[];for(const b of bytes)out.push(DICT[b>>4],DICT[b&15]);return out;}
+function wordsToBytes(words){if(words.length%2)throw Error('Odd number of code words: a word was lost or added.');const a=new Uint8Array(words.length/2);for(let i=0;i<words.length;i+=2)a[i/2]=(BYWORD.get(words[i])<<4)|BYWORD.get(words[i+1]);return a;}
+// Builds the "blob": header (magic, gzip flag, original length, SHA-256) followed by the (maybe gzipped) text.
+async function pack(source){
+  const input=enc.encode(source);
+  if(input.length>LIMIT)throw Error('Transfers are limited to 1 MB of selected code. Use smaller snippets.');
+  const hash=await digest(input);let data=input,flag=0;
+  try{const z=await gzip(input);if(z&&z.length<input.length){data=z;flag=1;}}catch(e){/* fall back to raw text */}
+  const blob=concat([new Uint8Array([...MAGIC,flag,...u32(input.length),...hash]),data]);
+  return {blob,words:bytesToWords(blob),original:input.length,payload:data.length,hash:hex(hash),compressed:!!flag};
+}
+// Checks a received blob. Throws a plain-English error unless every byte matches the sender's SHA-256.
+async function unpackBytes(bytes){
+  if(bytes.length<HEADER)throw Error('Incomplete: fewer than '+HEADER+' header bytes so far.');
+  if(!MAGIC.every((b,i)=>bytes[i]===b))throw Error('The start of the transfer is wrong: the first words were misheard, added or missed.');
+  if(bytes[4]!==0&&bytes[4]!==1)throw Error('Invalid compression marker: a word near the start was misheard.');
+  const rawSize=readU32(bytes,5);if(rawSize>LIMIT)throw Error('The size in the header is damaged.');
+  const expected=bytes.slice(9,HEADER),packed=bytes.slice(HEADER);let body;
+  try{body=bytes[4]===1?await gunzip(packed):packed;}catch(e){throw Error('The compressed part is damaged or not finished yet.');}
+  if(body.length!==rawSize)throw Error('Length check failed: expected '+rawSize+' bytes, got '+body.length+'.');
+  const actual=await digest(body);
+  if(hex(actual)!==hex(expected))throw Error('SHA-256 MISMATCH: something was misheard, so the code was rejected.');
+  return {code:dec.decode(body),bytes:body.length,hash:hex(actual)};
+}
+async function unpack(words){return unpackBytes(wordsToBytes(words));}
+
+// ---------- 2. Forgiving word matching for speech recognisers ----------
+function editDistance(a,b){const m=a.length,n=b.length;let prev=new Array(n+1),cur=new Array(n+1);for(let j=0;j<=n;j++)prev[j]=j;for(let i=1;i<=m;i++){cur[0]=i;for(let j=1;j<=n;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));[prev,cur]=[cur,prev];}return prev[n];}
+// Returns the nibble (0..15) for a heard word, or -1. Exact words win; otherwise a close spelling ("kitchen" for
+// "kitten", "candles" for "candle") is accepted only if it is near one code word and clearly nearer than any other.
+function matchWord(raw){
+  let w=raw.toLowerCase().replace(/[^a-z]/g,'');if(!w)return -1;
+  if(BYWORD.has(w))return BYWORD.get(w);
+  if(w.length>3&&w.endsWith('s')&&BYWORD.has(w.slice(0,-1)))return BYWORD.get(w.slice(0,-1));
+  if(w.length<4)return -1;
+  let best=-1,bd=99,second=99;
+  for(let i=0;i<16;i++){const d=editDistance(w,DICT[i]);if(d<bd){second=bd;bd=d;best=i;}else if(d<second)second=d;}
+  const allowed=Math.max(1,Math.floor(DICT[best].length/3));
+  return bd<=allowed&&second>=bd+2?best:-1;
+}
+function transcriptToWords(text){const tokens=text.match(/[A-Za-z']+/g)||[];const words=[];let ignored=0;for(const t of tokens){const n=matchWord(t.replace(/'.*$/,''));if(n>=0)words.push(DICT[n]);else ignored++;}return {words,ignored};}
+
+// ---------- 3. Error correction: CRC-32 and Reed-Solomon over GF(256) ----------
+const CRC=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRC[n]=c>>>0;}
+function crc32(b){let c=0xFFFFFFFF;for(const x of b)c=CRC[(c^x)&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+const EXP=new Uint8Array(512),LOG=new Uint8Array(256);{let x=1;for(let i=0;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&256)x^=0x11d;}for(let i=255;i<512;i++)EXP[i]=EXP[i-255];}
+const gmul=(a,b)=>a&&b?EXP[LOG[a]+LOG[b]]:0;
+const gdiv=(a,b)=>{if(!b)throw Error('gf div0');return a?EXP[(LOG[a]+255-LOG[b])%255]:0;};
+const gpow=(a,n)=>EXP[(((LOG[a]*n)%255)+255)%255];
+const ginv=a=>EXP[255-LOG[a]];
+function pmul(p,q){const r=new Array(p.length+q.length-1).fill(0);for(let j=0;j<q.length;j++)for(let i=0;i<p.length;i++)r[i+j]^=gmul(p[i],q[j]);return r;}
+function padd(p,q){const r=new Array(Math.max(p.length,q.length)).fill(0);for(let i=0;i<p.length;i++)r[i+r.length-p.length]=p[i];for(let i=0;i<q.length;i++)r[i+r.length-q.length]^=q[i];return r;}
+const pscale=(p,x)=>p.map(c=>gmul(c,x));
+function peval(p,x){let y=p[0];for(let i=1;i<p.length;i++)y=gmul(y,x)^p[i];return y;}
+const GEN={};function generator(n){if(GEN[n])return GEN[n];let g=[1];for(let i=0;i<n;i++)g=pmul(g,[1,gpow(2,i)]);return GEN[n]=g;}
+function rsEncode(msg,nsym){const g=generator(nsym),out=new Uint8Array(msg.length+nsym);out.set(msg);for(let i=0;i<msg.length;i++){const c=out[i];if(c)for(let j=1;j<g.length;j++)out[i+j]^=gmul(g[j],c);}out.set(msg);return out;}
+function syndromes(msg,nsym){const s=new Array(nsym+1).fill(0);for(let i=0;i<nsym;i++)s[i+1]=peval(msg,gpow(2,i));return s;}
+// Returns the corrected message (without parity) or null when it cannot be repaired. "erase" lists byte positions
+// already known to be doubtful; each of those costs half as much repair power as an unknown error (2*errors+erasures<=nsym).
+function rsDecode(input,nsym,erase=[]){
+  const msg=Array.from(input);if(erase.length>nsym)return null;
+  for(const p of erase)msg[p]=0;
+  const synd=syndromes(msg,nsym);
+  if(synd.every(v=>v===0))return Uint8Array.from(msg.slice(0,msg.length-nsym));
+  const fs=synd.slice(1);
+  for(const p of erase){const x=gpow(2,msg.length-1-p);for(let j=0;j<fs.length-1;j++)fs[j]=gmul(fs[j],x)^fs[j+1];}
+  let loc=[1],old=[1];
+  for(let i=0;i<nsym-erase.length;i++){let delta=fs[i];for(let j=1;j<loc.length;j++)delta^=gmul(loc[loc.length-1-j],fs[i-j]);old=old.concat([0]);if(delta){if(old.length>loc.length){const nl=pscale(old,delta);old=pscale(loc,ginv(delta));loc=nl;}loc=padd(loc,pscale(old,delta));}}
+  while(loc.length&&loc[0]===0)loc.shift();
+  const errs=loc.length-1;if(errs*2+erase.length>nsym)return null;
+  const rev=loc.slice().reverse(),found=[];
+  for(let i=0;i<msg.length;i++)if(peval(rev,gpow(2,i))===0)found.push(msg.length-1-i);
+  if(found.length!==errs)return null;
+  const pos=erase.concat(found.filter(p=>!erase.includes(p)));
+  const coef=pos.map(p=>msg.length-1-p);
+  let eloc=[1];for(const c of coef)eloc=pmul(eloc,padd([1],[gpow(2,c),0]));
+  const prod=pmul(synd.slice().reverse(),eloc),ev=prod.slice(prod.length-eloc.length);
+  const X=coef.map(c=>gpow(2,c)),E=new Array(msg.length).fill(0);
+  for(let i=0;i<X.length;i++){const xi=ginv(X[i]);let lp=1;for(let j=0;j<X.length;j++)if(j!==i)lp=gmul(lp,1^gmul(xi,X[j]));if(!lp)return null;E[pos[i]]=gdiv(gmul(X[i],peval(ev,xi)),lp);}
+  const fixed=msg.map((v,i)=>v^E[i]);
+  if(!syndromes(fixed,nsym).every(v=>v===0))return null;
+  return Uint8Array.from(fixed.slice(0,fixed.length-nsym));
+}
+
+// ---------- 4. Sound modem: code -> tones -> code ----------
+// Each symbol is one beep that carries 4 bits (one of 16 pitches). The 48 pitches (1200..4960 Hz, 80 Hz apart, the
+// range ordinary laptop speakers and microphones handle well) are split into 3 groups of 16, and symbols take turns:
+// group A, B, C, A, B, C ... A room's echo of a beep therefore lands in groups the receiver is not reading for the next
+// two beeps, which removes the strongest echoes completely. A fixed shuffle (the same on both laptops) spreads repeated
+// values over different pitches. Each piece starts with a start tone whose pitch tells the speed.
+const M={BANKS:3,BANK_TONES:16,F0:1440,DF:80,PAYLOAD:48,PARITY:16,AMP:0.6,SYNC_F:{fast:1310,normal:1180,safe:1050}};
+M.DATA_TONES=M.BANKS*M.BANK_TONES;
+M.FREQS=[...Array(M.DATA_TONES)].map((_,i)=>M.F0+i*M.DF);
+M.SPEED_NAMES=['fast','normal','safe'];
+M.ALL_FREQS=M.FREQS.concat(M.SPEED_NAMES.map(n=>M.SYNC_F[n])); // sync bins come after the 48 data bins
+M.PACKET_BYTES=7+M.PAYLOAD+4+M.PARITY; // header 7 + payload + CRC-32 + Reed-Solomon parity = 75 bytes
+M.PACKET_SYMBOLS=M.PACKET_BYTES*2;
+const SPEEDS={fast:0.04,normal:0.06,safe:0.09};
+const HOP=[...Array(M.PACKET_SYMBOLS)].map((_,i)=>((i*11+(i*i>>3)+5)&15)); // fixed shuffle, identical on both ends
+const toneOf=(i,n)=>(i%M.BANKS)*M.BANK_TONES+((n+HOP[i])&15);
+const nibbleOf=(i,j)=>((j-HOP[i])&15);
+// Splits a blob into pieces. Each piece: transfer id(2) index(2) total(2) length(1) payload(48) CRC-32(4) + parity(16).
+function makePackets(blob,transferId){
+  const total=Math.max(1,Math.ceil(blob.length/M.PAYLOAD));if(total>65535)throw Error('Too large for sound transfer.');
+  const out=[];
+  for(let i=0;i<total;i++){
+    const part=blob.slice(i*M.PAYLOAD,(i+1)*M.PAYLOAD),body=new Uint8Array(7+M.PAYLOAD);
+    body.set([(transferId>>8)&255,transferId&255,i>>8,i&255,total>>8,total&255,part.length]);body.set(part,7);
+    out.push(rsEncode(concat([body,new Uint8Array(u32(crc32(body)))]),M.PARITY));
+  }
+  return out;
+}
+function parsePacket(bytes,erase=[]){
+  const fixed=rsDecode(bytes,M.PARITY,erase);if(!fixed)return null;
+  const body=fixed.slice(0,7+M.PAYLOAD);if(crc32(body)!==readU32(fixed,7+M.PAYLOAD))return null;
+  const len=body[6];if(len>M.PAYLOAD)return null;
+  return {transferId:(body[0]<<8)|body[1],index:(body[2]<<8)|body[3],total:(body[4]<<8)|body[5],payload:body.slice(7,7+len)};
+}
+function packetToTones(bytes){const t=[];let i=0;for(const b of bytes)for(const n of [b>>4,b&15]){t.push(toneOf(i,n));i++;}return t;}
+// Draws one piece as sound samples: start tone (3 symbols long), data beeps, then a short quiet gap.
+function synthPacket(bytes,speed,sr,amp=M.AMP){
+  const T=SPEEDS[speed],tones=packetToTones(bytes),sym=Math.round(T*sr),sync=3*sym,gap=4*sym;
+  const out=new Float32Array(sync+tones.length*sym+gap),ramp=Math.max(1,Math.round(Math.min(0.005,T*0.12)*sr));
+  const put=(start,len,f)=>{const w=2*Math.PI*f/sr;for(let n=0;n<len;n++){const e=n<ramp?0.5-0.5*Math.cos(Math.PI*n/ramp):n>=len-ramp?0.5-0.5*Math.cos(Math.PI*(len-n)/ramp):1;out[start+n]=amp*e*Math.sin(w*n);}};
+  put(0,sync,M.SYNC_F[speed]);tones.forEach((k,i)=>put(sync+i*sym,sym,M.FREQS[k]));
+  return out;
+}
+// Listens to a stream of samples and reports every piece whose error-correction and CRC-32 checks pass.
+// Step 1 spots a start tone; its pitch gives the speed and the moment it stops (its steepest drop) gives the timing.
+// Step 2 waits until the whole piece has arrived, then reads each beep, comparing only the 16 pitches of that beep's
+// group. Step 3 tries small timing shifts and keeps the first reading that passes both Reed-Solomon repair and the
+// CRC-32 check, so a slightly-off timing guess cannot slip through.
+class ToneDecoder{
+  constructor(sr,onPacket,onStat){
+    this.sr=sr;this.onPacket=onPacket;this.onStat=onStat||(()=>{});
+    this.size=Math.ceil(sr*((3+M.PACKET_SYMBOLS+6)*SPEEDS.safe+1));this.ring=new Float32Array(this.size);this.total=0;
+    this.sN=Math.round(sr*0.02);this.sHop=Math.round(sr*0.005);this.sWin=hann(this.sN);this.sBuf=new Float32Array(this.sN);
+    this.coef=M.ALL_FREQS.map(f=>2*Math.cos(2*Math.PI*f/sr));this.pw=new Float64Array(M.ALL_FREQS.length);
+    this.ref=[];for(let k=0;k<M.DATA_TONES;k+=3)this.ref.push(k); // spread of data pitches used as a comparison
+    this.since=0;this.run=null;this.miss=0;this.pending=[];this.toneLevel=0;
+  }
+  push(samples){
+    for(let i=0;i<samples.length;i++){
+      this.ring[this.total%this.size]=samples[i];this.total++;
+      if(++this.since>=this.sHop&&this.total>=this.sN){this.since=0;this.syncFrame();}
+    }
+    while(this.pending.length&&this.total>=this.pending[0].deadline)this.decode(this.pending.shift());
+  }
+  power(start,len,win,buf,k){const c=this.coef[k];let s1=0,s2=0;for(let n=0;n<len;n++){const s=buf[n]+c*s1-s2;s2=s1;s1=s;}return s1*s1+s2*s2-c*s1*s2;}
+  fill(start,len,win,buf){for(let n=0;n<len;n++)buf[n]=this.ring[(start+n)%this.size]*win[n];}
+  syncFrame(){
+    const start=this.total-this.sN,buf=this.sBuf,pw=this.pw;this.fill(start,this.sN,this.sWin,buf);
+    let maxRef=0,sumRef=0;for(const k of this.ref){const p=this.power(start,this.sN,this.sWin,buf,k);if(p>maxRef)maxRef=p;sumRef+=p;}
+    let best=-1,bp=0,sb=0;for(let s=0;s<3;s++){const p=this.power(start,this.sN,this.sWin,buf,M.DATA_TONES+s);pw[s]=p;if(p>bp){sb=bp;bp=p;best=s;}else if(p>sb)sb=p;}
+    const amp=x=>Math.sqrt(Math.max(x,0))*4/this.sN;
+    this.toneLevel=amp(Math.max(maxRef,bp));
+    const center=start+this.sN/2,isSync=amp(bp)>1e-4&&bp>=4*maxRef&&bp>=40*sumRef/this.ref.length&&bp>=4*sb;
+    if(this.run){
+      this.run.frames.push([center,pw[this.run.s]]);
+      if(isSync&&best===this.run.s){this.run.last=center;this.run.n++;this.miss=0;}
+      else if(++this.miss>=4){this.endSync(this.run);this.run=null;this.miss=0;}
+    }else if(isSync){this.run={s:best,first:center,last:center,n:1,frames:[[center,bp]]};}
+  }
+  endSync(run){
+    const speed=M.SPEED_NAMES[run.s],T=SPEEDS[speed]*this.sr;
+    if(run.last-run.first<1.5*T)return; // too short to be a start tone (3 symbols long)
+    const fr=run.frames;let end=run.last,bestDrop=0;
+    const from=run.first+1.5*T; // the start tone lasts 3 beeps, so its stop cannot be in the first half of it
+    for(let j=1;j<fr.length-1;j++){if(fr[j][0]<from)continue;const drop=fr[j-1][1]-fr[j+1][1];if(drop>bestDrop){bestDrop=drop;end=fr[j][0];}}
+    this.onStat({kind:'start',speed});
+    this.pending.push({end,T,speed,deadline:Math.ceil(end+(M.PACKET_SYMBOLS+0.6)*T)+1});
+    this.pending.sort((x,y)=>x.deadline-y.deadline);
+  }
+  decode(job){
+    const {end,T}=job,a=Math.round(0.08*T),len=Math.round(0.86*T),win=hann(len),buf=new Float32Array(len),S=M.PACKET_SYMBOLS;
+    const P=new Float64Array(S*16),steps=[0];for(let k=1;k<=24;k++)steps.push(k,-k); // up to 1.5 beeps either side, nearest first
+    for(const s of steps){
+      const off=end+s*T/16;if(off<this.total-this.size)continue;
+      for(let i=0;i<S;i++){const st=Math.round(off+i*T)+a,base=(i%M.BANKS)*M.BANK_TONES;this.fill(st,len,win,buf);for(let j=0;j<16;j++)P[i*16+j]=this.power(st,len,win,buf,base+j);}
+      const p=readSymbols(P);
+      if(p){p.speed=job.speed;p.shift=s;this.onPacket(p);return;}
+    }
+    this.onStat({kind:'bad',speed:job.speed});
+  }
+}
+// Turns the measured loudness of every pitch in every beep into a checked piece, or null.
+// 1st reading: loudest pitch wins. 2nd reading: each pitch is first scaled by how loud that pitch usually arrives
+// (rooms and speakers make some pitches quieter), so a quiet pitch is not out-shouted by echoes. For each reading the
+// least certain bytes are then marked as doubtful (Reed-Solomon repairs doubtful bytes at half the cost of unknown ones).
+function readSymbols(P){
+  const S=M.PACKET_SYMBOLS,pick=new Int8Array(S),conf=new Float64Array(S);
+  const decide=(gain)=>{for(let i=0;i<S;i++){let b=0,bs=-1,sec=-1;const base=(i%M.BANKS)*16;for(let j=0;j<16;j++){const v=P[i*16+j]/(gain?gain[base+j]:1);if(v>bs){sec=bs;bs=v;b=j;}else if(v>sec)sec=v;}pick[i]=b;conf[i]=bs/(sec>0?sec:1e-30);}};
+  const attempt=()=>{
+    const bytes=new Uint8Array(M.PACKET_BYTES);for(let i=0;i<S;i++){const n=nibbleOf(i,pick[i]);if(i%2)bytes[i>>1]|=n;else bytes[i>>1]=n<<4;}
+    const order=[...Array(M.PACKET_BYTES).keys()].sort((x,y)=>Math.min(conf[2*x],conf[2*x+1])-Math.min(conf[2*y],conf[2*y+1]));
+    for(const k of [0,4,8,12]){const p=parsePacket(bytes,order.slice(0,k));if(p)return p;}
+    return null;
+  };
+  decide(null);let p=attempt();if(p)return p;
+  const sums=new Float64Array(M.DATA_TONES),counts=new Float64Array(M.DATA_TONES);let all=0;
+  for(let i=0;i<S;i++){const t=(i%M.BANKS)*16+pick[i],v=P[i*16+pick[i]];sums[t]+=Math.sqrt(v);counts[t]++;all+=Math.sqrt(v);}
+  const avg=all/S,gain=new Float64Array(M.DATA_TONES);
+  for(let t=0;t<M.DATA_TONES;t++){const g=counts[t]?sums[t]/counts[t]:avg;gain[t]=Math.pow((g*counts[t]+avg)/(counts[t]+1),2);} // gently pulled toward the average
+  decide(gain);return attempt();
+}
+function hann(n){const w=new Float32Array(n);for(let i=0;i<n;i++)w[i]=0.5-0.5*Math.cos(2*Math.PI*(i+0.5)/n);return w;}
+// Collects pieces (in any order, over any number of repeats) and rebuilds the blob once every piece is in.
+class PacketCollector{
+  constructor(){this.reset();}
+  reset(){this.transferId=null;this.total=0;this.pieces=new Map();}
+  add(p){
+    if(this.transferId!==p.transferId||this.total!==p.total){this.transferId=p.transferId;this.total=p.total;this.pieces=new Map();}
+    const isNew=!this.pieces.has(p.index);if(isNew)this.pieces.set(p.index,p.payload);
+    return isNew;
+  }
+  missing(){const m=[];for(let i=0;i<this.total;i++)if(!this.pieces.has(i))m.push(i);return m;}
+  complete(){return this.total>0&&this.pieces.size===this.total;}
+  blob(){return concat([...Array(this.total)].map((_,i)=>this.pieces.get(i)));}
+}
+// Transfer id = first 2 bytes of the SHA-256 in the header, so pieces of different transfers never mix.
+function transferIdOf(blob){return (blob[9]<<8)|blob[10];}
+
+return {DICT,BYWORD,pack,unpack,unpackBytes,bytesToWords,wordsToBytes,matchWord,transcriptToWords,editDistance,
+  crc32,rsEncode,rsDecode,MODEM:M,SPEEDS,makePackets,parsePacket,packetToTones,synthPacket,ToneDecoder,PacketCollector,transferIdOf,hex};
+})();
+if(typeof module!=='undefined')module.exports=CodeCastCore;
+</script>
+<script id="codecast-ui">
+'use strict';
+const C=CodeCastCore,$=id=>document.getElementById(id),enc=new TextEncoder();
+function setStatus(el,msg,kind=''){el.textContent=msg;el.className='status'+(kind?' '+kind:'')+(el.id==='rxstatus'?' pad':'');}
+function banner(msg){const b=$('banner');if(!msg){b.classList.add('hidden');return;}b.textContent=msg;b.classList.remove('hidden');}
+const store={get(k,d){try{const v=localStorage.getItem('codecast.'+k);return v===null?d:v;}catch(e){return d;}},set(k,v){try{localStorage.setItem('codecast.'+k,v);}catch(e){}}};
+function fmtTime(sec){sec=Math.max(1,Math.round(sec));return sec<90?sec+' s':Math.round(sec/60)+' min';}
+
+// ---------- Tabs (the address can end in #receive to open straight on the receiving page) ----------
+function switchTab(name,remember=true){for(const id of ['send','receive','help']){$(id).classList.toggle('active',id===name);$('tab-'+id).classList.toggle('active',id===name);$('tab-'+id).setAttribute('aria-selected',String(id===name));}if(remember){store.set('tab',name);history.replaceState(null,'','#'+name);}}
+for(const id of ['send','receive','help'])$('tab-'+id).addEventListener('click',()=>switchTab(id));
+
+// ---------- Sender: source text ----------
+let rawSource=null,rawSourceView=null,prepared=null;
+function normalizedToRawIndex(raw,position){let j=0,i=0;while(i<raw.length&&j<position){if(raw[i]==='\r'&&raw[i+1]==='\n')i+=2;else i++;j++;}return i;}
 function rememberRaw(text){rawSource=text;rawSourceView=$('source').value;}
-function getSelection(){const el=$('source'),a=el.selectionStart,b=el.selectionEnd;if(rawSource!==null&&rawSourceView===el.value){return b>a?rawSource.slice(normalizedToRawIndex(rawSource,a),normalizedToRawIndex(rawSource,b)):rawSource;}return b>a?el.value.slice(a,b):el.value;}
-function invalidate(){encodedWords=[];capturedSource='';$('play').disabled=true;$('copywords').disabled=true;$('statbytes').textContent='—';$('statwords').textContent='—';$('statminutes').textContent='—';$('statsha').textContent='—';$('wordspreview').textContent='';if(speechActive)stopSpeech(false);}
+function getSelectionText(){const el=$('source'),a=el.selectionStart,b=el.selectionEnd;if(rawSource!==null&&rawSourceView===el.value)return b>a?rawSource.slice(normalizedToRawIndex(rawSource,a),normalizedToRawIndex(rawSource,b)):rawSource;return b>a?el.value.slice(a,b):el.value;}
+function invalidate(){prepared=null;$('play').disabled=true;$('copywords').disabled=true;for(const id of ['statbytes','statsha','stattone','statwords'])$(id).textContent='—';$('wordspreview').textContent='';if(speech.active)stopSpeech(false);}
 $('source').addEventListener('input',()=>{rawSource=null;rawSourceView=null;invalidate();});
+$('source').addEventListener('select',()=>{prepared=null;});
 $('source').addEventListener('paste',e=>{const el=$('source');if(el.value===''&&e.clipboardData){const t=e.clipboardData.getData('text/plain');if(t){e.preventDefault();el.value=t;rememberRaw(t);invalidate();}}});
 $('clear').onclick=()=>{$('source').value='';rawSource=null;invalidate();$('source').focus();};
 $('sample').onclick=()=>{$('source').value='def greet(name):\n    message = f"Hello, {name}!"\n    return message\n\nprint(greet("World"))\n';rememberRaw($('source').value);invalidate();};
 $('choosefile').onclick=()=>$('file').click();
-$('file').onchange=async(e)=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{if(f.size>1000000)throw Error('Choose a file under 1 MB.');const original=await f.text();$('source').value=original;rememberRaw(original);invalidate();alertStatus($('playstatus'),'Loaded '+f.name+'. Select all or highlight a portion.','success');}catch(err){alertStatus($('playstatus'),err.message,'error');}e.target.value='';};
-$('paste').onclick=async()=>{try{if(!navigator.clipboard||!navigator.clipboard.readText)throw Error('Clipboard access is blocked for local files. Click in the code box and press Ctrl+V instead.');const original=await navigator.clipboard.readText();$('source').value=original;rememberRaw(original);invalidate();alertStatus($('playstatus'),'Pasted copied source. Ready to encode.','success');}catch(e){alertStatus($('playstatus'),e.message+' Click in the code editor and press Ctrl+V.','error');$('source').focus();}};
-$('prepare').onclick=async()=>{stopSpeech(false);try{const src=getSelection();if(!src)throw Error('Paste or open source code first.');const p=await pack(src);encodedWords=p.words;capturedSource=src;$('play').disabled=false;$('copywords').disabled=false;$('statbytes').textContent=p.original.toLocaleString();$('statwords').textContent=p.words.length.toLocaleString();$('statminutes').textContent='~'+Math.max(1,Math.ceil(p.words.length/145))+' min';$('statsha').textContent=p.hash.slice(0,12);$('wordspreview').textContent=p.words.join(' ');alertStatus($('playstatus'),'Ready: '+p.words.length+' codewords. '+(p.compressed?'Compression enabled.':'Raw UTF-8 used.')+' Start receiver dictation, then press Speak verified words.','success');}catch(e){alertStatus($('playstatus'),e.message,'error');}};
-$('copywords').onclick=()=>copyText(encodedWords.join(' '));
-async function copyText(value){try{await navigator.clipboard.writeText(value);alertStatus($('playstatus'),'Copied to clipboard.','success');}catch(e){const temp=document.createElement('textarea');temp.value=value;document.body.appendChild(temp);temp.select();const ok=document.execCommand('copy');temp.remove();alertStatus($('playstatus'),ok?'Copied to clipboard.':'Clipboard was blocked. Select and copy manually.',ok?'success':'error');}}
+$('file').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{if(f.size>1000000)throw Error('Choose a file under 1 MB.');const t=await f.text();$('source').value=t;rememberRaw(t);invalidate();setStatus($('txstatus'),'Loaded '+f.name+'. Send it all, or highlight a part first.','success');}catch(err){setStatus($('txstatus'),err.message,'error');}e.target.value='';};
+$('paste').onclick=async()=>{try{if(!navigator.clipboard||!navigator.clipboard.readText)throw Error('This browser blocks clipboard reading here.');const t=await navigator.clipboard.readText();$('source').value=t;rememberRaw(t);invalidate();setStatus($('txstatus'),'Pasted. Ready to send.','success');}catch(e){setStatus($('txstatus'),e.message+' Click in the code box and press Ctrl+V instead.','error');$('source').focus();}};
 
+// Packs the current text once and shows the sizes; reused until the text or selection changes.
+async function prepare(){
+  const src=getSelectionText();if(!src)throw Error('Paste or open some code first.');
+  if(prepared&&prepared.src===src)return prepared;
+  const p=await C.pack(src),packets=C.makePackets(p.blob,C.transferIdOf(p.blob));
+  prepared={src,...p,packets};showDetails();return prepared;
+}
+function toneRoundSeconds(p,speed){return p.packets.length*(3+C.MODEM.PACKET_SYMBOLS+4)*C.SPEEDS[speed];}
+function showDetails(){if(!prepared)return;const p=prepared,sp=$('txspeed').value;
+  $('statbytes').textContent=p.original.toLocaleString();$('statsha').textContent=p.hash.slice(0,12);
+  $('stattone').textContent=p.packets.length+' pieces · '+fmtTime(toneRoundSeconds(p,sp));
+  $('statwords').textContent=p.words.length.toLocaleString()+' · ~'+Math.max(1,Math.ceil(p.words.length/145))+' min';
+  $('wordspreview').textContent=p.words.join(' ');}
+$('txspeed').onchange=()=>{store.set('txspeed',$('txspeed').value);showDetails();};
+$('txspeed').value=store.get('txspeed','normal');
+
+// ---------- Sender: sound signal ----------
+const tx={ctx:null,gain:null,timer:null,queue:[],next:0,round:0,playing:false,sources:[]};
+$('txvolume').oninput=()=>{$('txvolumevalue').textContent=Math.round($('txvolume').value*100)+'%';if(tx.gain)tx.gain.gain.value=Number($('txvolume').value);store.set('txvolume',$('txvolume').value);};
+$('txvolume').value=store.get('txvolume','0.8');$('txvolume').oninput();
+async function txContext(){
+  if(!window.AudioContext&&!window.webkitAudioContext)throw Error('This browser cannot play generated sound. Use Chrome or Edge.');
+  if(!tx.ctx){tx.ctx=new (window.AudioContext||window.webkitAudioContext)();tx.gain=tx.ctx.createGain();tx.gain.connect(tx.ctx.destination);}
+  tx.gain.gain.value=Number($('txvolume').value);
+  const sink=$('txspeaker').value;if(tx.ctx.setSinkId){try{await tx.ctx.setSinkId(sink||'');}catch(e){/* keep the default speaker */}}
+  if(tx.ctx.state!=='running')await tx.ctx.resume();
+  return tx.ctx;
+}
+function playBuffer(samples,when){const ctx=tx.ctx,b=ctx.createBuffer(1,samples.length,ctx.sampleRate);b.copyToChannel(samples,0);const s=ctx.createBufferSource();s.buffer=b;s.connect(tx.gain);s.start(when);tx.sources.push(s);s.onended=()=>{tx.sources=tx.sources.filter(x=>x!==s);};return b.duration;}
+function txStop(msg){tx.playing=false;clearInterval(tx.timer);tx.timer=null;for(const s of tx.sources){try{s.stop();}catch(e){}}tx.sources=[];tx.queue=[];$('txstop').disabled=true;$('txplay').disabled=false;$('txprogress').style.width='0';if(msg)setStatus($('txstatus'),msg);}
+$('txstop').onclick=()=>txStop('Stopped.');
+$('txplay').onclick=async()=>{
+  try{
+    txStop();const p=await prepare(),ctx=await txContext(),speed=$('txspeed').value;
+    tx.playing=true;tx.round=1;tx.next=0;tx.at=ctx.currentTime+0.5;tx.speed=speed;tx.p=p;
+    $('txstop').disabled=false;$('txplay').disabled=true;
+    const schedule=()=>{ // keeps about 20 seconds of sound queued, so a busy or hidden tab does not cause gaps
+      if(!tx.playing)return;
+      while(tx.at<ctx.currentTime+20){
+        if(tx.next>=p.packets.length){if(!$('txrepeat').checked)break;tx.next=0;tx.round++;}
+        const i=tx.next++,start=tx.at;tx.at+=playBuffer(C.synthPacket(p.packets[i],speed,ctx.sampleRate),start);tx.queue.push({i,round:tx.round,start,end:tx.at});
+      }
+      const now=ctx.currentTime;tx.queue=tx.queue.filter(q=>q.end>now);const cur=tx.queue[0];
+      if(!cur){txStop('Finished one round. If the receiver still misses pieces, press Send as sound again (or tick “Keep repeating”).');return;}
+      if(cur.start<=now){const n=p.packets.length;$('txprogress').style.width=Math.round((cur.i+(now-cur.start)/(cur.end-cur.start))/n*100)+'%';
+        setStatus($('txstatus'),'Playing piece '+(cur.i+1)+' of '+n+' (round '+cur.round+'). One round takes about '+fmtTime(toneRoundSeconds(p,speed))+'. The receiver shows the code by itself once every piece is in.');}
+    };
+    schedule();tx.timer=setInterval(schedule,250);
+  }catch(e){txStop();setStatus($('txstatus'),e.message,'error');}
+};
+$('txtest').onclick=async()=>{try{const ctx=await txContext(),sr=ctx.sampleRate,n=Math.round(sr*1.0),f=C.MODEM.SYNC_F.safe,s=new Float32Array(n);for(let i=0;i<n;i++){const e=Math.min(1,i/(sr*0.01),(n-i)/(sr*0.01));s[i]=0.6*e*Math.sin(2*Math.PI*f*i/sr);}playBuffer(s,ctx.currentTime+0.05);setStatus($('txstatus'),'Played a 1-second test beep. The receiving page should say it heard a CodeCast tone.','success');}catch(e){setStatus($('txstatus'),e.message,'error');}};
+$('txwav').onclick=async()=>{try{const p=await prepare(),sr=48000,speed=$('txspeed').value,parts=[new Float32Array(sr/2)].concat(p.packets.map(k=>C.synthPacket(k,speed,sr)));const n=parts.reduce((a,b)=>a+b.length,0),buf=new DataView(new ArrayBuffer(44+n*2));const w=(o,t)=>{for(let i=0;i<t.length;i++)buf.setUint8(o+i,t.charCodeAt(i));};w(0,'RIFF');buf.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');buf.setUint32(16,16,true);buf.setUint16(20,1,true);buf.setUint16(22,1,true);buf.setUint32(24,sr,true);buf.setUint32(28,sr*2,true);buf.setUint16(32,2,true);buf.setUint16(34,16,true);w(36,'data');buf.setUint32(40,n*2,true);let o=44;for(const part of parts)for(const v of part){buf.setInt16(o,Math.max(-32768,Math.min(32767,Math.round(v*32767))),true);o+=2;}download(new Blob([buf],{type:'audio/wav'}),'CodeCast-'+speed+'.wav');setStatus($('txstatus'),'Saved a sound file. You can play it from any device near the receiving laptop.','success');}catch(e){setStatus($('txstatus'),e.message,'error');}};
+async function listOutputs(){if(!(window.AudioContext&&AudioContext.prototype.setSinkId)||!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices)return;try{const outs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audiooutput'&&d.deviceId&&d.deviceId!=='default');if(outs.length<1)return;const sel=$('txspeaker'),prior=store.get('txspeaker','');sel.innerHTML='<option value="">Default speaker</option>';outs.forEach((d,i)=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||('Speaker '+(i+1));sel.appendChild(o);});sel.value=[...sel.options].some(o=>o.value===prior)?prior:'';$('txspeakerbox').classList.remove('hidden');}catch(e){}}
+$('txspeaker').onchange=()=>{store.set('txspeaker',$('txspeaker').value);if(tx.ctx&&tx.ctx.setSinkId)tx.ctx.setSinkId($('txspeaker').value||'').catch(()=>{});};
+
+// ---------- Sender: spoken words (unchanged method) ----------
 const SYMBOL={'(':'open parenthesis',')':'close parenthesis','[':'open bracket',']':'close bracket','{':'open brace','}':'close brace','=':'equals sign','+':'plus sign','-':'hyphen','*':'asterisk','/':'forward slash','\\':'backslash','_':'underscore','.':'period',',':'comma',':':'colon',';':'semicolon','!':'exclamation mark','?':'question mark','@':'at sign','#':'number sign','&':'ampersand','%':'percent sign','^':'caret','|':'pipe','<':'less than sign','>':'greater than sign','"':'open quotes',"'":'apostrophe','`':'backtick','~':'tilde','$':'dollar sign'};
-function narrate(src){const tokens=[];const scan=/\r\n|\r|\n|[A-Za-z0-9]+|[ \t]+|./gs;for(const hit of src.matchAll(scan)){const t=hit[0];if(t==='\n'||t==='\r'||t==='\r\n')tokens.push('new line');else if(/^[ \t]+$/.test(t)){for(const c of t){tokens.push(c==='\t'?'tab':'space');}}else if(/^[A-Za-z0-9]+$/.test(t)){tokens.push(t);}else tokens.push(SYMBOL[t]||('unicode symbol '+t.codePointAt(0).toString(16)));}return tokens;}
-function voices(){const select=$('voice'),prior=select.value;select.innerHTML='<option value="">Default system voice</option>';if(!window.speechSynthesis)return;const all=speechSynthesis.getVoices();const english=all.map((v,i)=>({v,i})).filter(o=>/^en(-|_)/i.test(o.v.lang));for(const {v,i} of english){const opt=document.createElement('option');opt.value=String(i);opt.textContent=v.name+' ('+v.lang+')'+(v.localService?' • local':'');select.appendChild(opt);}if(prior)select.value=prior;else{const local=english.find(x=>x.v.localService&&/^en-US/i.test(x.v.lang))||english.find(x=>x.v.localService)||english[0];if(local)select.value=String(local.i);}}
+function narrate(src){const tokens=[];for(const hit of src.matchAll(/\r\n|\r|\n|[A-Za-z0-9]+|[ \t]+|./gs)){const t=hit[0];if(t==='\n'||t==='\r'||t==='\r\n')tokens.push('new line');else if(/^[ \t]+$/.test(t)){for(const c of t)tokens.push(c==='\t'?'tab':'space');}else if(/^[A-Za-z0-9]+$/.test(t))tokens.push(t);else tokens.push(SYMBOL[t]||('unicode symbol '+t.codePointAt(0).toString(16)));}return tokens;}
+function voices(){const select=$('voice'),prior=select.value;select.innerHTML='<option value="">Default system voice</option>';if(!window.speechSynthesis)return;const english=speechSynthesis.getVoices().map((v,i)=>({v,i})).filter(o=>/^en(-|_)/i.test(o.v.lang));for(const {v,i} of english){const opt=document.createElement('option');opt.value=String(i);opt.textContent=v.name+' ('+v.lang+')'+(v.localService?' • local':'');select.appendChild(opt);}if(prior)select.value=prior;else{const local=english.find(x=>x.v.localService&&/^en-US/i.test(x.v.lang))||english.find(x=>x.v.localService)||english[0];if(local)select.value=String(local.i);}}
 if(window.speechSynthesis){voices();speechSynthesis.onvoiceschanged=voices;}
 $('rate').oninput=()=>$('ratevalue').textContent=Number($('rate').value).toFixed(2)+'×';
-function speakStart(tokens,label){if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){alertStatus($('playstatus'),'This browser does not support text-to-speech. Open in Microsoft Edge or Chrome.','error');return;}stopSpeech(false);speechTokens=tokens;speechAt=0;speechActive=true;speechPause=false;speechLabel=label;$('pause').disabled=false;$('stop').disabled=false;$('pause').textContent='⏸ Pause';nextPhrase(++speechEpoch);}
-function nextPhrase(epoch){if(epoch!==speechEpoch||!speechActive||speechPause)return;if(speechAt>=speechTokens.length){speechActive=false;$('pause').disabled=true;$('stop').disabled=true;$('progress').style.width='100%';alertStatus($('playstatus'),speechLabel+' finished. On the receiver, press Decode & verify.','success');return;}const size=Number($('wordsperchunk').value)||10;const from=speechAt,until=Math.min(from+size,speechTokens.length);const part=speechTokens.slice(from,until);speechAt=until;const utter=new SpeechSynthesisUtterance(part.join(', '));const voiceIndex=$('voice').value;if(voiceIndex!==''){utter.voice=speechSynthesis.getVoices()[Number(voiceIndex)]||null;}utter.lang=utter.voice?.lang||'en-US';utter.rate=Number($('rate').value);utter.pitch=1;utter.volume=1;utter.onend=()=>{if(epoch===speechEpoch&&speechActive&&!speechPause){speechTimer=setTimeout(()=>nextPhrase(epoch),Number($('interval').value));}};utter.onerror=(e)=>{if(epoch!==speechEpoch||!speechActive)return;stopSpeech(false);alertStatus($('playstatus'),'Speech engine error: '+e.error+'. Select another installed voice and retry.','error');};$('progress').style.width=Math.round(from/speechTokens.length*100)+'%';alertStatus($('playstatus'),speechLabel+' — '+until+' / '+speechTokens.length+' words ('+Math.round(until/speechTokens.length*100)+'%).');speechSynthesis.speak(utter);}
-function stopSpeech(report=true){speechEpoch++;if(speechTimer)clearTimeout(speechTimer);speechTimer=null;if(window.speechSynthesis)speechSynthesis.cancel();speechActive=false;speechPause=false;$('pause').disabled=true;$('stop').disabled=true;$('pause').textContent='⏸ Pause';if(report)alertStatus($('playstatus'),'Playback stopped.');}
-$('play').onclick=()=>{if(encodedWords.length)speakStart(encodedWords,'Verified transmission');};
-$('quick').onclick=()=>{const src=getSelection();if(!src){alertStatus($('playstatus'),'Paste source code first.','error');return;}speakStart(narrate(src),'Direct dictation (not exact)');};
-$('pause').onclick=()=>{if(!speechActive)return;if(!speechPause){speechPause=true;speechEpoch++;if(speechTimer)clearTimeout(speechTimer);speechTimer=null;speechSynthesis.cancel(); // restart current phrase on resume
-speechAt=Math.max(0,speechAt-(Number($('wordsperchunk').value)||10));$('pause').textContent='▶ Resume';alertStatus($('playstatus'),'Paused. Resume replays the last phrase to avoid missing words. Remove duplicates in recipient transcript if necessary.');}else{speechPause=false;$('pause').textContent='⏸ Pause';nextPhrase(++speechEpoch);}};
+const speech={tokens:[],at:0,active:false,paused:false,epoch:0,timer:null,label:''};
+$('prepare').onclick=async()=>{stopSpeech(false);try{const p=await prepare();$('play').disabled=false;$('copywords').disabled=false;setStatus($('playstatus'),'Ready: '+p.words.length+' code words. On the receiver tick “Also type spoken words” and press Start listening, then press Speak verified words.','success');}catch(e){setStatus($('playstatus'),e.message,'error');}};
+$('copywords').onclick=()=>prepared&&copyText(prepared.words.join(' '),$('playstatus'));
+function speakStart(tokens,label){if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){setStatus($('playstatus'),'This browser cannot speak. Use Chrome or Edge.','error');return;}stopSpeech(false);Object.assign(speech,{tokens,at:0,active:true,paused:false,label});$('pause').disabled=false;$('stop').disabled=false;$('pause').textContent='⏸ Pause';nextPhrase(++speech.epoch);}
+function nextPhrase(epoch){if(epoch!==speech.epoch||!speech.active||speech.paused)return;if(speech.at>=speech.tokens.length){speech.active=false;$('pause').disabled=true;$('stop').disabled=true;$('progress').style.width='100%';setStatus($('playstatus'),speech.label+' finished. The receiver checks the words automatically.','success');return;}const size=Number($('wordsperchunk').value)||10,from=speech.at,until=Math.min(from+size,speech.tokens.length);speech.at=until;const u=new SpeechSynthesisUtterance(speech.tokens.slice(from,until).join(', '));const vi=$('voice').value;if(vi!=='')u.voice=speechSynthesis.getVoices()[Number(vi)]||null;u.lang=(u.voice&&u.voice.lang)||'en-US';u.rate=Number($('rate').value);u.volume=1;u.onend=()=>{if(epoch===speech.epoch&&speech.active&&!speech.paused)speech.timer=setTimeout(()=>nextPhrase(epoch),Number($('interval').value));};u.onerror=e=>{if(epoch!==speech.epoch||!speech.active)return;stopSpeech(false);setStatus($('playstatus'),'Speech engine error: '+e.error+'. Pick another voice and retry.','error');};$('progress').style.width=Math.round(from/speech.tokens.length*100)+'%';setStatus($('playstatus'),speech.label+' — '+until+' / '+speech.tokens.length+' words.');speechSynthesis.speak(u);}
+function stopSpeech(report=true){speech.epoch++;clearTimeout(speech.timer);speech.timer=null;if(window.speechSynthesis)speechSynthesis.cancel();speech.active=false;speech.paused=false;$('pause').disabled=true;$('stop').disabled=true;$('pause').textContent='⏸ Pause';if(report)setStatus($('playstatus'),'Playback stopped.');}
+$('play').onclick=()=>{if(prepared)speakStart(prepared.words,'Verified words');};
+$('quick').onclick=()=>{const src=getSelectionText();if(!src){setStatus($('playstatus'),'Paste source code first.','error');return;}speakStart(narrate(src),'Direct commands (not exact)');};
+$('pause').onclick=()=>{if(!speech.active)return;if(!speech.paused){speech.paused=true;speech.epoch++;clearTimeout(speech.timer);speechSynthesis.cancel();speech.at=Math.max(0,speech.at-(Number($('wordsperchunk').value)||10));$('pause').textContent='▶ Resume';setStatus($('playstatus'),'Paused. Resume repeats the last phrase; repeated words make the check fail, so delete them in the receiver transcript if needed.');}else{speech.paused=false;$('pause').textContent='⏸ Pause';nextPhrase(++speech.epoch);}};
 $('stop').onclick=()=>stopSpeech(true);
 
-$('cleartranscript').onclick=()=>{$('transcript').value='';$('recovered').value='';receiverBytes=null;$('copycode').disabled=true;$('savecode').disabled=true;$('recvwords').textContent='0';$('recvignored').textContent='0';$('recvbytes').textContent='—';$('recvsha').textContent='—';alertStatus($('recstatus'),'Waiting for transcript.');};
-$('transcript').addEventListener('input',()=>{receiverBytes=null;$('recovered').value='';$('copycode').disabled=true;$('savecode').disabled=true;$('recvsha').textContent='—';});
-$('decode').onclick=async()=>{const tokens=($('transcript').value.toLowerCase().match(/[a-z]+/g)||[]),filtered=tokens.filter(w=>BYWORD.has(w));$('recvwords').textContent=filtered.length.toLocaleString();$('recvignored').textContent=(tokens.length-filtered.length).toLocaleString();$('recvsha').textContent='—';$('recvbytes').textContent='—';receiverBytes=null;$('recovered').value='';$('copycode').disabled=true;$('savecode').disabled=true;try{if(!filtered.length)throw Error('No recognized codewords. Dictate the verified spoken-word sequence first.');const output=await unpack(filtered);receiverBytes=output;$('recovered').value=output.code;$('recvbytes').textContent=output.bytes.toLocaleString();$('recvsha').textContent='MATCH';$('copycode').disabled=false;$('savecode').disabled=false;alertStatus($('recstatus'),'✓ VERIFIED. All '+output.bytes+' UTF-8 bytes match the sender SHA-256 ('+output.hash.slice(0,16)+'…). You can now copy or save the code.','success');}catch(e){$('recvsha').textContent='FAILED';alertStatus($('recstatus'),'✕ NOT VERIFIED — '+e.message,'error');}};
-$('copycode').onclick=async()=>{if(!receiverBytes)return;try{await navigator.clipboard.writeText(receiverBytes.code);alertStatus($('recstatus'),'Verified code copied to clipboard.','success');}catch(e){$('recovered').focus();$('recovered').select();const ok=document.execCommand('copy');alertStatus($('recstatus'),ok?'Verified code copied.':'Clipboard blocked. Select and copy the recovered editor text.',ok?'success':'error');}};
-$('savecode').onclick=()=>{if(!receiverBytes)return;const blob=new Blob([encoder.encode(receiverBytes.code)],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='CodeCast-recovered-code.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);};
-window.CodeCastTest={pack,unpack,bytesToWords,wordsToBytes,narrate,DICT};
+// ---------- Receiver: shared result handling ----------
+let verified=null;
+function showVerified(out,how){
+  verified=out;$('recovered').value=out.code;$('recvbytes').textContent=out.bytes.toLocaleString();$('recvsha').textContent='MATCH';$('copycode').disabled=false;$('savecode').disabled=false;
+  setStatus($('rxstatus'),'✓ VERIFIED ('+how+'). All '+out.bytes+' bytes match the sender’s SHA-256 ('+out.hash.slice(0,16)+'…). You can copy or save the code.','success');
+  rxStop(false);
+}
+function resetResult(){verified=null;$('recovered').value='';$('copycode').disabled=true;$('savecode').disabled=true;$('recvbytes').textContent='—';$('recvsha').textContent='—';}
+$('copycode').onclick=()=>verified&&copyText(verified.code,$('rxstatus'));
+$('savecode').onclick=()=>verified&&download(new Blob([enc.encode(verified.code)],{type:'text/plain;charset=utf-8'}),'CodeCast-recovered-code.txt');
+$('rxreset').onclick=()=>{resetResult();collector.reset();drawPieces();$('transcript').value='';updateWordStats();setStatus($('rxstatus'),'Cleared. Press “Start listening” for the next transfer.');};
+
+// ---------- Receiver: sound signal ----------
+const collector=new C.PacketCollector();
+const rx={ctx:null,stream:null,node:null,sink:null,decoder:null,on:false,timer:null,lastStart:0,rms:0,rec:null,wantSpeech:false};
+function drawPieces(){const el=$('rxpieces');el.innerHTML='';if(!collector.total)return;for(let i=0;i<collector.total;i++){const d=document.createElement('span');d.className=collector.pieces.has(i)?'got':'';d.title='Piece '+(i+1);el.appendChild(d);}}
+async function onPiece(p){
+  if(verified)return;
+  const isNew=collector.add(p);if(!isNew)return;drawPieces();
+  if(!collector.complete()){const miss=collector.missing();setStatus($('rxstatus'),'Hearing the sound signal: '+collector.pieces.size+' of '+collector.total+' pieces. '+(miss.length<=12?'Still missing: '+miss.map(x=>x+1).join(', ')+'. ':'')+'Keep the sender playing; missing pieces come round again.');return;}
+  try{showVerified(await C.unpackBytes(collector.blob()),'sound signal');}
+  catch(e){$('recvsha').textContent='FAILED';setStatus($('rxstatus'),'✕ All pieces arrived but the final check failed: '+e.message+' Press “Start a new transfer” and send again.','error');collector.reset();}
+}
+function onToneStat(s){if(s.kind==='start')rx.lastStart=performance.now();}
+const TAP_CODE='class CodeCastTap extends AudioWorkletProcessor{constructor(){super();this.buf=new Float32Array(2048);this.n=0;}process(inputs){const ch=inputs[0]&&inputs[0][0];if(ch){for(let i=0;i<ch.length;i++){this.buf[this.n++]=ch[i];if(this.n===this.buf.length){this.port.postMessage(this.buf);this.buf=new Float32Array(2048);this.n=0;}}}return true;}}registerProcessor("codecast-tap",CodeCastTap);';
+function micProblem(e){
+  const n=e&&e.name;
+  if(n==='NotAllowedError'||n==='SecurityError')return 'The microphone is blocked. Click the icon to the left of the address bar → Microphone → Allow, then press Start listening again. On Windows also check Settings → Privacy & security → Microphone (“Let desktop apps access your microphone”).';
+  if(n==='NotFoundError'||n==='OverconstrainedError')return 'No microphone was found (or the chosen one is unplugged). Plug one in or pick “Default microphone”.';
+  if(n==='NotReadableError'||n==='AbortError')return 'Windows or another app is holding the microphone. Close apps that use it (Teams, Zoom, voice typing) and try again.';
+  return 'Could not start the microphone: '+((e&&e.message)||e);
+}
+async function rxStart(){
+  if(rx.on)return;
+  if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){setStatus($('rxstatus'),'This browser only allows the microphone on secure pages. Open CodeCast from its https:// address (or as a file) in Chrome or Edge.','error');return;}
+  try{
+    setStatus($('rxstatus'),'Asking the browser for the microphone… choose “Allow” if it asks.');
+    const id=$('rxmic').value,audio={echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1};
+    if(id)audio.deviceId={exact:id};
+    // Echo cancellation and noise suppression are switched off on purpose: they treat steady beeps as noise and remove them.
+    rx.stream=await navigator.mediaDevices.getUserMedia({audio});
+    rx.ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const src=rx.ctx.createMediaStreamSource(rx.stream);rx.sink=rx.ctx.createGain();rx.sink.gain.value=0;rx.sink.connect(rx.ctx.destination);
+    rx.decoder=new C.ToneDecoder(rx.ctx.sampleRate,onPiece,onToneStat);
+    const feed=data=>{if(!rx.on)return;let s=0;for(let i=0;i<data.length;i++)s+=data[i]*data[i];rx.rms=Math.max(Math.sqrt(s/data.length),rx.rms*0.85);rx.decoder.push(data);};
+    try{const url=URL.createObjectURL(new Blob([TAP_CODE],{type:'application/javascript'}));await rx.ctx.audioWorklet.addModule(url);URL.revokeObjectURL(url);rx.node=new AudioWorkletNode(rx.ctx,'codecast-tap');rx.node.port.onmessage=e=>feed(e.data);}
+    catch(e){rx.node=rx.ctx.createScriptProcessor(4096,1,1);rx.node.onaudioprocess=ev=>feed(ev.inputBuffer.getChannelData(0).slice(0));}
+    src.connect(rx.node);rx.node.connect(rx.sink);
+    rx.on=true;rx.track=rx.stream.getAudioTracks()[0];rx.track.onended=()=>{rxStop(false);setStatus($('rxstatus'),'The microphone was disconnected. Press Start listening again.','error');};
+    $('rxstart').disabled=true;$('rxstop').disabled=false;store.set('listened','1');
+    if(rx.ctx.state!=='running'){try{await rx.ctx.resume();}catch(e){}}
+    if(rx.ctx.state!=='running'){banner('Click anywhere on this page to start hearing (the browser needs one click before it lets a page process sound).');const go=()=>{rx.ctx&&rx.ctx.resume().then(()=>banner(''));};document.addEventListener('pointerdown',go,{once:true});document.addEventListener('keydown',go,{once:true});}
+    await listMics();
+    rx.timer=setInterval(rxMeter,100);
+    setStatus($('rxstatus'),'Listening with “'+(rx.track.label||'microphone')+'”. Press Test beep or Send as sound on the other laptop.');
+    if($('rxspeech').checked)speechStart();
+  }catch(e){rxStop(false);setStatus($('rxstatus'),micProblem(e),'error');}
+}
+function rxStop(report=true){
+  rx.on=false;clearInterval(rx.timer);rx.timer=null;speechStop();
+  if(rx.node){try{rx.node.disconnect();}catch(e){}rx.node=null;}
+  if(rx.stream){for(const t of rx.stream.getTracks())t.stop();rx.stream=null;}
+  if(rx.ctx){rx.ctx.close().catch(()=>{});rx.ctx=null;}
+  $('rxstart').disabled=false;$('rxstop').disabled=true;$('rxlevel').style.width='0';$('rxhear').textContent='Microphone is off.';banner('');
+  if(report)setStatus($('rxstatus'),'Stopped listening.');
+}
+function rxMeter(){
+  const db=20*Math.log10(rx.rms+1e-9),pct=Math.max(0,Math.min(100,(db+70)/60*100));rx.rms*=0.9;
+  $('rxlevel').style.width=pct.toFixed(0)+'%';
+  const heardTone=performance.now()-rx.lastStart<6000;
+  $('rxhear').textContent=(rx.ctx&&rx.ctx.state!=='running')?'Waiting for one click on the page…':heardTone?'✓ Hearing a CodeCast tone.':db<-62?'Very quiet: is this the right microphone? Talk and watch the bar.':'Hearing sound, but no CodeCast tone yet.';
+  $('rxhear').className='small '+(heardTone?'good':'muted');
+}
+$("rxstart").onclick=()=>rxStart();
+$('rxstop').onclick=()=>rxStop(true);
+async function listMics(){try{const ins=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId&&d.deviceId!=='default'&&d.deviceId!=='communications');const sel=$('rxmic'),cur=sel.value||store.get('rxmic','');sel.innerHTML='<option value="">Default microphone</option>';ins.forEach((d,i)=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||('Microphone '+(i+1));sel.appendChild(o);});sel.value=[...sel.options].some(o=>o.value===cur)?cur:'';}catch(e){}listOutputs();}
+$('rxmic').onchange=()=>{store.set('rxmic',$('rxmic').value);if(rx.on){rxStop(false);rxStart(false);}};
+if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',listMics);
+// Decodes a recording (for example one made with a phone) through the same receiver, without the microphone.
+$('rxfile').onclick=()=>$('rxfileinput').click();
+$('rxfileinput').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;try{setStatus($('rxstatus'),'Reading '+f.name+'…');const ctx=new (window.AudioContext||window.webkitAudioContext)(),buf=await ctx.decodeAudioData(await f.arrayBuffer());ctx.close();const data=buf.getChannelData(0),dec=new C.ToneDecoder(buf.sampleRate,onPiece,()=>{});for(let i=0;i<data.length;i+=buf.sampleRate*2){dec.push(data.subarray(i,i+buf.sampleRate*2));await new Promise(r=>setTimeout(r,0));}dec.push(new Float32Array(buf.sampleRate*15));if(!verified)setStatus($('rxstatus'),'Finished the file: '+collector.pieces.size+' of '+(collector.total||'?')+' pieces found.',collector.pieces.size?'':'error');}catch(err){setStatus($('rxstatus'),'Could not read that sound file: '+err.message,'error');}};
+
+// ---------- Receiver: spoken words, typed by the browser's own speech recognition ----------
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){$('rxspeech').disabled=true;$('rxspeech').parentElement.append(' — not available in this browser (works in Chrome and Edge).');}
+$('rxspeech').checked=!!SR&&store.get('rxspeech','0')==='1';
+$('rxspeech').onchange=()=>{store.set('rxspeech',$('rxspeech').checked?'1':'0');if(rx.on){if($('rxspeech').checked)speechStart();else speechStop();}};
+function speechStart(){
+  if(!SR||rx.rec)return;rx.wantSpeech=true;
+  const rec=new SR();rec.continuous=true;rec.interimResults=true;rec.lang='en-US';rx.rec=rec;
+  rec.onresult=ev=>{let interim='';for(let i=ev.resultIndex;i<ev.results.length;i++){const r=ev.results[i];if(r.isFinal){const t=$('transcript');t.value=(t.value&&!/\s$/.test(t.value)?t.value+' ':t.value)+r[0].transcript.trim()+' ';scheduleWordCheck();}else interim+=r[0].transcript;}$('interim').textContent=interim?'Hearing: '+interim:'';};
+  rec.onerror=ev=>{if(ev.error==='no-speech'||ev.error==='aborted')return;if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){rx.wantSpeech=false;setStatus($('rxstatus'),'The browser refused speech recognition on this page. The sound signal still works.','error');}else if(ev.error==='network'){setStatus($('rxstatus'),'Spoken-word typing needs an internet connection (the browser uses an online service). The sound signal works offline.','error');}};
+  rec.onend=()=>{rx.rec=null;if(rx.on&&rx.wantSpeech&&$('rxspeech').checked)setTimeout(speechStart,300);}; // browsers stop after pauses; start again
+  try{rx.track?rec.start(rx.track):rec.start();}catch(e){try{rec.start();}catch(e2){rx.rec=null;}}
+}
+function speechStop(){rx.wantSpeech=false;if(rx.rec){try{rx.rec.abort();}catch(e){}rx.rec=null;}$('interim').textContent='';}
+let wordTimer=null;
+function scheduleWordCheck(){clearTimeout(wordTimer);wordTimer=setTimeout(()=>checkWords(false),500);}
+function updateWordStats(){const r=C.transcriptToWords($('transcript').value);$('recvwords').textContent=r.words.length.toLocaleString();$('recvignored').textContent=r.ignored.toLocaleString();return r;}
+async function checkWords(manual){
+  if(verified&&!manual)return;const r=updateWordStats();
+  if(!r.words.length){if(manual)setStatus($('rxstatus'),'No code words recognised yet.','error');return;}
+  try{resetResult();showVerified(await C.unpack(r.words.length%2&&!manual?r.words.slice(0,-1):r.words),'spoken words');}
+  catch(e){if(manual){$('recvsha').textContent='FAILED';setStatus($('rxstatus'),'✕ NOT VERIFIED — '+e.message+' Fix the transcript (look for missing or repeated words) and try again.','error');}else if(!collector.pieces.size)setStatus($('rxstatus'),'Hearing spoken words: '+r.words.length+' code words so far. The code appears as soon as the check passes.');}
+}
+$('transcript').addEventListener('input',()=>{resetResult();scheduleWordCheck();});
+$('decode').onclick=()=>checkWords(true);
+$('cleartranscript').onclick=()=>{$('transcript').value='';resetResult();updateWordStats();};
+
+// ---------- Small helpers ----------
+async function copyText(value,statusEl){try{await navigator.clipboard.writeText(value);setStatus(statusEl,'Copied to clipboard.','success');}catch(e){const t=document.createElement('textarea');t.value=value;document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();setStatus(statusEl,ok?'Copied to clipboard.':'The clipboard was blocked. Select the text and press Ctrl+C.',ok?'success':'error');}}
+function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+
+// ---------- Start-up: open the last used tab; if the microphone was already allowed, start listening by itself ----------
+(async()=>{
+  const fromHash=(location.hash||'').slice(1),tab=['send','receive','help'].includes(fromHash)?fromHash:store.get('tab','send');switchTab(tab,false);
+  listOutputs();
+  if(tab==='receive'&&navigator.permissions&&navigator.permissions.query){try{const st=await navigator.permissions.query({name:'microphone'});if(st.state==='granted')rxStart(false);}catch(e){}}
+})();
+window.CodeCastTest={core:C,narrate};
 </script>
 </body>
 </html>
