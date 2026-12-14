@@ -1,5 +1,5 @@
 <body>
-<header><div class="header-inner"><div class="logo"><div class="emblem">&lt;/&gt;</div><div><div class="brand">CodeCast <span class="sub">v2.0</span></div><div class="sub">Move code between laptops with sound</div></div></div><span class="offline">● Runs in your browser • nothing to install</span></div></header>
+<header><div class="header-inner"><div class="logo"><div class="emblem">&lt;/&gt;</div><div><div class="brand">CodeCast <span class="sub">v3.0 · Turbo</span></div><div class="sub">Move code between laptops with sound</div></div></div><span class="offline">● Runs in your browser • nothing to install</span></div></header>
 <main>
 <div class="intro"><h1>Move code between two laptops — using sound.</h1><p>Open this same page on both laptops. The sending laptop plays the code through its speaker; the receiving laptop listens with its microphone, rebuilds the code and checks every byte with a SHA-256 fingerprint before it lets you copy it.</p></div>
 <div id="banner" class="banner hidden" role="alert"></div>
@@ -14,7 +14,7 @@
 <div class="card"><h2>1. Send as a sound signal <span class="tag">recommended</span></h2>
 <div class="notice"><b>Fast and exact.</b> The code is turned into short beeps (like a fax machine or a modem). The receiving page does the listening itself, repairs small mistakes on its own and only accepts the code if the SHA-256 check matches. No internet or voice typing needed.</div>
 <div class="settings pad">
-<div><label for="txspeed">Speed</label><select id="txspeed"><option value="fast">Fast · quiet room</option><option value="normal" selected>Normal</option><option value="safe">Safe · noisy or echoey room</option></select></div>
+<div><label for="txspeed">Speed</label><select id="txspeed"><option value="turbo" selected>Turbo · laptops close together</option><option value="fast">Fast · quiet room</option><option value="normal">Normal</option><option value="safe">Safe · noisy or echoey room</option></select></div>
 <div><label for="txvolume">Beep loudness: <b id="txvolumevalue">80%</b></label><input id="txvolume" type="range" min="0.1" max="1" step="0.05" value="0.8"></div>
 <div id="txspeakerbox" class="hidden" style="grid-column:1/-1"><label for="txspeaker">Speaker to play through</label><select id="txspeaker"><option value="">Default speaker</option></select></div>
 </div>
@@ -98,13 +98,13 @@
 <li>Windows: <b>Settings → Privacy &amp; security → Microphone</b>: turn on <b>Microphone access</b> and <b>Let desktop apps access your microphone</b>.</li>
 <li>Pick the right <b>Microphone</b> above. Talk: the level bar must move. If it doesn’t, pick another one.</li>
 <li>On the sending laptop turn the volume up (70–100%) and press <b>Test beep</b>.</li>
-<li>Noisy or echoey room? Choose <b>Safe</b> speed on the sender.</li>
+<li>Turbo needs the laptops close together (ideally within half a metre). If it doesn’t get through, choose <b>Fast</b>, <b>Normal</b> or, in a noisy or echoey room, <b>Safe</b> on the sender.</li>
 </ol></div>
 </aside></div></section>
 
 <section id="help" class="panel" role="tabpanel" aria-labelledby="tab-help"><div class="card">
 <h2>Three ways to move code</h2>
-<div class="step"><span class="circle">1</span><p><strong>Sound signal · recommended, exact</strong>The code is packed (zipped when that makes it smaller), cut into pieces of 48 bytes and played as beeps. Each beep is one of 16 pitches and carries 4 bits. Every piece carries 16 bytes of Reed-Solomon repair data, so up to 8 wrongly heard bytes per piece are fixed automatically, plus a CRC-32 check. The receiver collects pieces in any order, over as many repeats as needed, then checks the SHA-256 fingerprint of the whole text. Fast ≈ 7.7, Normal ≈ 5.1, Safe ≈ 3.4 bytes of packed code per second.</p></div>
+<div class="step"><span class="circle">1</span><p><strong>Sound signal · recommended, exact</strong>The code is packed (zipped when that makes it smaller), cut into pieces of 48 bytes and played as beeps. Each beep is one of 16 pitches and carries 4 bits. Every piece carries 16 bytes of Reed-Solomon repair data, so up to 8 wrongly heard bytes per piece are fixed automatically, plus a CRC-32 check. The receiver collects pieces in any order, over as many repeats as needed, then checks the SHA-256 fingerprint of the whole text. Fast ≈ 7.7, Normal ≈ 5.1, Safe ≈ 3.4 bytes of packed code per second.<br><br><b>Turbo</b> (for laptops close together) plays 2000 pitches at once as one half-second chord; each pitch carries 2 bits in how far its wave has shifted since the previous chord. Each chord starts with a short pause for the room’s echo to fade, and a quick sweep at both ends corrects the small speed difference between the two sound cards. A burst of 1.7 s carries 4 pieces of 191 bytes, each with 48 repair bytes and a CRC-32 check: about 440 bytes of packed code per second, roughly 60 times Normal. When repeating, every second round is a sturdier 1-bit version.</p></div>
 <div class="step"><span class="circle">2</span><p><strong>Spoken verified words · slower, exact when it passes</strong>Each byte becomes two of 16 ordinary words. The receiving page can listen and type them itself (browser speech recognition, Chrome and Edge, needs internet), or you can use Windows voice typing. Close mis-hearings such as “kitchen” for “kitten” are accepted; anything else must pass the SHA-256 check.</p></div>
 <div class="step"><span class="circle">3</span><p><strong>Direct commands · best effort</strong>Reads names and punctuation aloud (“open parenthesis”…). Voice typing may change spacing, capitals and symbols, so check the result by hand.</p></div>
 <h3>Why the receiving laptop didn’t hear anything before</h3>
@@ -114,7 +114,7 @@
 <h3>Privacy</h3>
 <p>The sound signal and the checks run entirely inside the page; nothing is uploaded. Spoken-word recognition (browser or Windows voice typing) is done by Google’s or Microsoft’s online service, so don’t use that option for confidential code without checking your rules.</p>
 <h3>Limits</h3>
-<p>Up to 1 MB of text per transfer (small snippets are practical: about 1,500 characters of code take about 3 minutes at Normal speed). Line endings, tabs, capitals and Unicode arrive exactly; the file name, file permissions and non-UTF-8 encodings do not.</p>
+<p>Up to 1 MB of text per transfer (about 1,500 characters of code take about 3.5 seconds with Turbo and about 3 minutes at Normal speed). Line endings, tabs, capitals and Unicode arrive exactly; the file name, file permissions and non-UTF-8 encodings do not.</p>
 </div></section>
-<div class="note-footer">CodeCast 2.0 • One self-contained HTML file • No account, no server, no tracking</div>
+<div class="note-footer">CodeCast 3.0 • One self-contained HTML file • No account, no server, no tracking</div>
 </main>

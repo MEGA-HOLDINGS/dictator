@@ -3,7 +3,7 @@ const C=CodeCastCore,$=id=>document.getElementById(id),enc=new TextEncoder();
 function setStatus(el,msg,kind=''){el.textContent=msg;el.className='status'+(kind?' '+kind:'')+(el.id==='rxstatus'?' pad':'');}
 function banner(msg){const b=$('banner');if(!msg){b.classList.add('hidden');return;}b.textContent=msg;b.classList.remove('hidden');}
 const store={get(k,d){try{const v=localStorage.getItem('codecast.'+k);return v===null?d:v;}catch(e){return d;}},set(k,v){try{localStorage.setItem('codecast.'+k,v);}catch(e){}}};
-function fmtTime(sec){sec=Math.max(1,Math.round(sec));return sec<90?sec+' s':Math.round(sec/60)+' min';}
+function fmtTime(sec){if(sec<9.95)return Math.max(0.1,sec).toFixed(1)+' s';sec=Math.round(sec);return sec<90?sec+' s':Math.round(sec/60)+' min';}
 
 // ---------- Tabs (the address can end in #receive to open straight on the receiving page) ----------
 function switchTab(name,remember=true){for(const id of ['send','receive','help']){$(id).classList.toggle('active',id===name);$('tab-'+id).classList.toggle('active',id===name);$('tab-'+id).setAttribute('aria-selected',String(id===name));}if(remember){store.set('tab',name);history.replaceState(null,'','#'+name);}}
@@ -28,17 +28,23 @@ $('paste').onclick=async()=>{try{if(!navigator.clipboard||!navigator.clipboard.r
 async function prepare(){
   const src=getSelectionText();if(!src)throw Error('Paste or open some code first.');
   if(prepared&&prepared.src===src)return prepared;
-  const p=await C.pack(src),packets=C.makePackets(p.blob,C.transferIdOf(p.blob));
-  prepared={src,...p,packets};showDetails();return prepared;
+  const p=await C.pack(src),id=C.transferIdOf(p.blob),packets=C.makePackets(p.blob,id);
+  const tpackets=C.makePackets(p.blob,id,C.TURBO.PAYLOAD,C.TURBO.PARITY),frames=C.turboFrames(tpackets); // Turbo: bigger pieces, 4 per frame
+  prepared={src,...p,packets,tpackets,frames};showDetails();return prepared;
 }
-function toneRoundSeconds(p,speed){return p.packets.length*(3+C.MODEM.PACKET_SYMBOLS+4)*C.SPEEDS[speed];}
+const isTurbo=sp=>sp==='turbo';
+const turboLevel=round=>round%2?'turbo2':'turbo1'; // odd rounds fastest, even rounds the sturdier half-speed version
+function toneRoundSeconds(p,speed,round=1){return isTurbo(speed)?p.frames.length*C.turboSeconds(turboLevel(round)):p.packets.length*(3+C.MODEM.PACKET_SYMBOLS+4)*C.SPEEDS[speed];}
+function piecesOf(p,speed){return isTurbo(speed)?p.tpackets.length:p.packets.length;}
+function unitsOf(p,speed){return isTurbo(speed)?p.frames.length:p.packets.length;}
+function synthUnit(p,speed,i,round,sr){return isTurbo(speed)?C.synthTurbo(p.frames[i],turboLevel(round),sr):C.synthPacket(p.packets[i],speed,sr);}
 function showDetails(){if(!prepared)return;const p=prepared,sp=$('txspeed').value;
   $('statbytes').textContent=p.original.toLocaleString();$('statsha').textContent=p.hash.slice(0,12);
-  $('stattone').textContent=p.packets.length+' pieces · '+fmtTime(toneRoundSeconds(p,sp));
+  $('stattone').textContent=piecesOf(p,sp)+' pieces · '+fmtTime(toneRoundSeconds(p,sp))+(isTurbo(sp)?' (backup rounds '+fmtTime(toneRoundSeconds(p,sp,2))+')':'');
   $('statwords').textContent=p.words.length.toLocaleString()+' · ~'+Math.max(1,Math.ceil(p.words.length/145))+' min';
   $('wordspreview').textContent=p.words.join(' ');}
-$('txspeed').onchange=()=>{store.set('txspeed',$('txspeed').value);showDetails();};
-$('txspeed').value=store.get('txspeed','normal');
+$('txspeed').onchange=()=>{store.set('txspeed3',$('txspeed').value);showDetails();};
+$('txspeed').value=store.get('txspeed3','turbo');if(!$('txspeed').value)$('txspeed').value='turbo';
 
 // ---------- Sender: sound signal ----------
 const tx={ctx:null,gain:null,timer:null,queue:[],next:0,round:0,playing:false,sources:[]};
@@ -63,19 +69,19 @@ $('txplay').onclick=async()=>{
     const schedule=()=>{ // keeps about 20 seconds of sound queued, so a busy or hidden tab does not cause gaps
       if(!tx.playing)return;
       while(tx.at<ctx.currentTime+20){
-        if(tx.next>=p.packets.length){if(!$('txrepeat').checked)break;tx.next=0;tx.round++;}
-        const i=tx.next++,start=tx.at;tx.at+=playBuffer(C.synthPacket(p.packets[i],speed,ctx.sampleRate),start);tx.queue.push({i,round:tx.round,start,end:tx.at});
+        if(tx.next>=unitsOf(p,speed)){if(!$('txrepeat').checked)break;tx.next=0;tx.round++;}
+        const i=tx.next++,start=tx.at;tx.at+=playBuffer(synthUnit(p,speed,i,tx.round,ctx.sampleRate),start);tx.queue.push({i,round:tx.round,start,end:tx.at});
       }
       const now=ctx.currentTime;tx.queue=tx.queue.filter(q=>q.end>now);const cur=tx.queue[0];
       if(!cur){txStop('Finished one round. If the receiver still misses pieces, press Send as sound again (or tick “Keep repeating”).');return;}
-      if(cur.start<=now){const n=p.packets.length;$('txprogress').style.width=Math.round((cur.i+(now-cur.start)/(cur.end-cur.start))/n*100)+'%';
-        setStatus($('txstatus'),'Playing piece '+(cur.i+1)+' of '+n+' (round '+cur.round+'). One round takes about '+fmtTime(toneRoundSeconds(p,speed))+'. The receiver shows the code by itself once every piece is in.');}
+      if(cur.start<=now){const n=unitsOf(p,speed),what=isTurbo(speed)?'part':'piece';$('txprogress').style.width=Math.round((cur.i+(now-cur.start)/(cur.end-cur.start))/n*100)+'%';
+        setStatus($('txstatus'),'Playing '+what+' '+(cur.i+1)+' of '+n+' (round '+cur.round+(isTurbo(speed)?(cur.round%2?', fastest':', sturdier backup'):'')+'). One round takes about '+fmtTime(toneRoundSeconds(p,speed,cur.round))+'. The receiver shows the code by itself once every piece is in.');}
     };
     schedule();tx.timer=setInterval(schedule,250);
   }catch(e){txStop();setStatus($('txstatus'),e.message,'error');}
 };
 $('txtest').onclick=async()=>{try{const ctx=await txContext(),sr=ctx.sampleRate,n=Math.round(sr*1.0),f=C.MODEM.SYNC_F.safe,s=new Float32Array(n);for(let i=0;i<n;i++){const e=Math.min(1,i/(sr*0.01),(n-i)/(sr*0.01));s[i]=0.6*e*Math.sin(2*Math.PI*f*i/sr);}playBuffer(s,ctx.currentTime+0.05);setStatus($('txstatus'),'Played a 1-second test beep. The receiving page should say it heard a CodeCast tone.','success');}catch(e){setStatus($('txstatus'),e.message,'error');}};
-$('txwav').onclick=async()=>{try{const p=await prepare(),sr=48000,speed=$('txspeed').value,parts=[new Float32Array(sr/2)].concat(p.packets.map(k=>C.synthPacket(k,speed,sr)));const n=parts.reduce((a,b)=>a+b.length,0),buf=new DataView(new ArrayBuffer(44+n*2));const w=(o,t)=>{for(let i=0;i<t.length;i++)buf.setUint8(o+i,t.charCodeAt(i));};w(0,'RIFF');buf.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');buf.setUint32(16,16,true);buf.setUint16(20,1,true);buf.setUint16(22,1,true);buf.setUint32(24,sr,true);buf.setUint32(28,sr*2,true);buf.setUint16(32,2,true);buf.setUint16(34,16,true);w(36,'data');buf.setUint32(40,n*2,true);let o=44;for(const part of parts)for(const v of part){buf.setInt16(o,Math.max(-32768,Math.min(32767,Math.round(v*32767))),true);o+=2;}download(new Blob([buf],{type:'audio/wav'}),'CodeCast-'+speed+'.wav');setStatus($('txstatus'),'Saved a sound file. You can play it from any device near the receiving laptop.','success');}catch(e){setStatus($('txstatus'),e.message,'error');}};
+$('txwav').onclick=async()=>{try{const p=await prepare(),sr=48000,speed=$('txspeed').value,parts=[new Float32Array(sr/2)];for(let r=1;r<=(isTurbo(speed)?2:1);r++)for(let i=0;i<unitsOf(p,speed);i++)parts.push(synthUnit(p,speed,i,r,sr));const n=parts.reduce((a,b)=>a+b.length,0),buf=new DataView(new ArrayBuffer(44+n*2));const w=(o,t)=>{for(let i=0;i<t.length;i++)buf.setUint8(o+i,t.charCodeAt(i));};w(0,'RIFF');buf.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');buf.setUint32(16,16,true);buf.setUint16(20,1,true);buf.setUint16(22,1,true);buf.setUint32(24,sr,true);buf.setUint32(28,sr*2,true);buf.setUint16(32,2,true);buf.setUint16(34,16,true);w(36,'data');buf.setUint32(40,n*2,true);let o=44;for(const part of parts)for(const v of part){buf.setInt16(o,Math.max(-32768,Math.min(32767,Math.round(v*32767))),true);o+=2;}download(new Blob([buf],{type:'audio/wav'}),'CodeCast-'+speed+'.wav');setStatus($('txstatus'),'Saved a sound file. You can play it from any device near the receiving laptop.','success');}catch(e){setStatus($('txstatus'),e.message,'error');}};
 async function listOutputs(){if(!(window.AudioContext&&AudioContext.prototype.setSinkId)||!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices)return;try{const outs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audiooutput'&&d.deviceId&&d.deviceId!=='default');if(outs.length<1)return;const sel=$('txspeaker'),prior=store.get('txspeaker','');sel.innerHTML='<option value="">Default speaker</option>';outs.forEach((d,i)=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||('Speaker '+(i+1));sel.appendChild(o);});sel.value=[...sel.options].some(o=>o.value===prior)?prior:'';$('txspeakerbox').classList.remove('hidden');}catch(e){}}
 $('txspeaker').onchange=()=>{store.set('txspeaker',$('txspeaker').value);if(tx.ctx&&tx.ctx.setSinkId)tx.ctx.setSinkId($('txspeaker').value||'').catch(()=>{});};
 

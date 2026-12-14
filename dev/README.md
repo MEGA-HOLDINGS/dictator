@@ -17,7 +17,8 @@ python3 dev/build.py
 
 ```
 node dev/tests/rs_test.js dev/src/core.js     # Reed-Solomon repair and refusal, 9,000 random cases
-bash dev/tests/room_tests.sh                   # 69 simulated rooms, about 15 minutes
+bash dev/tests/room_tests.sh                   # 69 simulated rooms for Fast/Normal/Safe, about 15 minutes
+bash dev/tests/turbo_rooms.sh                  # Turbo in close-range rooms (both Turbo levels), under a minute
 bash dev/tests/noise_only.sh                   # silence, hiss and whistles must give 0 pieces
 ```
 
@@ -27,7 +28,7 @@ background chatter or hiss, the two laptops' clocks running at slightly differen
 `e2e.js` runs the real `index.html` in a simulated browser (jsdom, `npm install jsdom`) with a fake speaker and microphone:
 
 ```
-node dev/tests/e2e.js send index.html dev/tests/small.txt normal /tmp/send.wav
+node dev/tests/e2e.js send index.html dev/tests/small.txt normal /tmp/send.wav     # or turbo
 python3 dev/tests/degrade.py /tmp/send.wav /tmp/room.wav 5 0.6 -200 44100 0.05 7 drr=3 babble
 node dev/tests/e2e.js receive index.html /tmp/room.wav dev/tests/small.txt
 node dev/tests/e2e.js speech index.html dev/tests/small.txt
