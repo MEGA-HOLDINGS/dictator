@@ -1,0 +1,120 @@
+<body>
+<header><div class="header-inner"><div class="logo"><div class="emblem">&lt;/&gt;</div><div><div class="brand">CodeCast <span class="sub">v2.0</span></div><div class="sub">Move code between laptops with sound</div></div></div><span class="offline">● Runs in your browser • nothing to install</span></div></header>
+<main>
+<div class="intro"><h1>Move code between two laptops — using sound.</h1><p>Open this same page on both laptops. The sending laptop plays the code through its speaker; the receiving laptop listens with its microphone, rebuilds the code and checks every byte with a SHA-256 fingerprint before it lets you copy it.</p></div>
+<div id="banner" class="banner hidden" role="alert"></div>
+<div class="tabs" role="tablist" aria-label="CodeCast pages"><button class="active" id="tab-send" role="tab" aria-selected="true" aria-controls="send">Send code</button><button id="tab-receive" role="tab" aria-selected="false" aria-controls="receive">Receive code</button><button id="tab-help" role="tab" aria-selected="false" aria-controls="help">Help</button></div>
+
+<section id="send" class="panel active" role="tabpanel" aria-labelledby="tab-send"><div class="columns"><div>
+<div class="card"><h2>Source code</h2><p class="muted small">Paste code or open a file. If you highlight just part of the text below, only that selection is sent.</p>
+<textarea id="source" class="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Source code editor" placeholder="// Paste your code here (Ctrl+V)&#10;function greet(name) {&#10;  return `Hello, ${name}!`;&#10;}"></textarea>
+<div class="controls pad"><button id="paste" class="blue">Paste from clipboard</button><button id="choosefile">Open code file</button><input class="hidden" id="file" type="file" accept=".py,.js,.jsx,.ts,.tsx,.java,.cs,.cpp,.c,.h,.hpp,.rs,.go,.json,.xml,.html,.css,.sql,.yaml,.yml,.sh,.ps1,.txt,.md,*/*"><button id="sample" class="quiet">Load sample</button><button id="clear" class="quiet danger">Clear</button></div>
+<p class="copyhint">To copy from VS Code, Notepad or another editor: highlight → <kbd>Ctrl</kbd>+<kbd>C</kbd> → click here → <kbd>Ctrl</kbd>+<kbd>V</kbd>.</p></div>
+
+<div class="card"><h2>1. Send as a sound signal <span class="tag">recommended</span></h2>
+<div class="notice"><b>Fast and exact.</b> The code is turned into short beeps (like a fax machine or a modem). The receiving page does the listening itself, repairs small mistakes on its own and only accepts the code if the SHA-256 check matches. No internet or voice typing needed.</div>
+<div class="settings pad">
+<div><label for="txspeed">Speed</label><select id="txspeed"><option value="fast">Fast · quiet room</option><option value="normal" selected>Normal</option><option value="safe">Safe · noisy or echoey room</option></select></div>
+<div><label for="txvolume">Beep loudness: <b id="txvolumevalue">80%</b></label><input id="txvolume" type="range" min="0.1" max="1" step="0.05" value="0.8"></div>
+<div id="txspeakerbox" class="hidden" style="grid-column:1/-1"><label for="txspeaker">Speaker to play through</label><select id="txspeaker"><option value="">Default speaker</option></select></div>
+</div>
+<label class="toggle pad"><input type="checkbox" id="txrepeat" checked> Keep repeating until I press Stop (the receiver fills in anything it missed on the next round)</label>
+<div class="controls pad"><button id="txplay" class="primary">▶ Send as sound</button><button id="txtest">Test beep</button><button id="txstop" disabled>■ Stop</button><button id="txwav" class="quiet">Save as sound file (.wav)</button></div>
+<div class="meter" aria-label="Sound sending progress"><div id="txprogress"></div></div>
+<div id="txstatus" class="status" role="status" aria-live="polite">Ready. Open “Receive code” on the other laptop and press “Start listening” there first.</div>
+</div>
+
+<div class="card"><h2>2. Send as spoken words <span class="tag quietag">slower</span></h2>
+<div class="notice"><b>Verified words:</b> each byte becomes two ordinary words (apple, basket, candle…). The receiving page can type them itself with the browser's speech recognition, or you can use Windows voice typing (<kbd>Win</kbd>+<kbd>H</kbd>). A wrong word is caught by the SHA-256 check instead of silently changing your code.</div>
+<div class="controls pad"><button id="prepare" class="blue">Prepare verified words</button><button id="play" disabled>▶ Speak verified words</button><button id="quick" class="quiet">▶ Speak direct commands (not exact)</button></div>
+<div class="controls pad"><button id="pause" disabled>⏸ Pause</button><button id="stop" disabled>■ Stop</button><button id="copywords" disabled>Copy code words</button></div>
+<div class="meter" aria-label="Speech playback progress"><div id="progress"></div></div>
+<div id="playstatus" class="status" role="status" aria-live="polite">Ready.</div>
+</div>
+
+<div class="card"><h2>Transfer details</h2><div class="stats">
+<div class="stat"><strong id="statbytes">—</strong><span>Original bytes</span></div>
+<div class="stat"><strong id="statsha">—</strong><span>SHA-256 · first 12 digits</span></div>
+<div class="stat"><strong id="stattone">—</strong><span>Sound signal · pieces and time per round</span></div>
+<div class="stat"><strong id="statwords">—</strong><span>Spoken words · count and time</span></div>
+</div><details class="pad"><summary>Show exact words to be spoken</summary><div class="words" id="wordspreview"></div></details></div>
+</div>
+
+<aside>
+<div class="card"><h2>On the receiving laptop</h2>
+<div class="step"><span class="circle">1</span><p>Open <b>this same page</b> in Chrome or Edge and choose <b>Receive code</b>.</p></div>
+<div class="step"><span class="circle">2</span><p>Press <b>Start listening</b> and choose <b>Allow</b> when the browser asks to use the microphone. Talk for a second: the sound bar should move.</p></div>
+<div class="step"><span class="circle">3</span><p>On this laptop press <b>Test beep</b>. The other page should say it heard it.</p></div>
+<div class="step"><span class="circle">4</span><p>Press <b>Send as sound</b>. Keep the laptops 20–50 cm apart with this speaker facing the other microphone. The code appears there by itself when every byte checks out.</p></div>
+<div class="notice small">A web page can’t turn up your laptop’s volume or change Windows sound settings. Turn the sending laptop’s volume up yourself; this page shows you which microphone it is using and how loud it hears things.</div>
+</div>
+<div class="card"><h2>Spoken-word settings</h2><div class="settings">
+<div style="grid-column:1/-1"><label for="voice">English speaking voice</label><select id="voice"><option value="">Default system voice</option></select></div>
+<div><label for="rate">Speech rate: <b id="ratevalue">0.85×</b></label><input id="rate" type="range" min="0.6" max="1.5" step="0.05" value="0.85"></div>
+<div><label for="wordsperchunk">Words per phrase</label><select id="wordsperchunk"><option>6</option><option selected>10</option><option>14</option><option>20</option></select></div>
+<div><label for="interval">Pause between phrases</label><select id="interval"><option value="100">0.1 sec</option><option selected value="350">0.35 sec</option><option value="650">0.65 sec</option><option value="1100">1.1 sec</option></select></div>
+</div><p class="muted small">Start with 0.85× and 10 words per phrase. Slow the voice down if words are missed.</p></div>
+</aside></div></section>
+
+<section id="receive" class="panel" role="tabpanel" aria-labelledby="tab-receive"><div class="columns"><div>
+<div class="card"><h2>Listen</h2>
+<p class="muted small">This page switches on the microphone itself. It listens for the sound signal and, if you tick the box, also types spoken code words.</p>
+<div class="settings">
+<div style="grid-column:1/-1"><label for="rxmic">Microphone</label><select id="rxmic"><option value="">Default microphone</option></select></div>
+</div>
+<label class="toggle pad"><input type="checkbox" id="rxspeech"> Also type spoken words (Chrome/Edge; uses the browser's online speech service)</label>
+<div class="controls pad"><button id="rxstart" class="primary">🎤 Start listening</button><button id="rxstop" disabled>Stop listening</button><button id="rxfile" class="quiet">Decode a sound file</button><input class="hidden" id="rxfileinput" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm"></div>
+<label class="small muted" style="display:block;margin-top:12px">Microphone sound level</label>
+<div class="meter level" aria-label="Microphone sound level"><div id="rxlevel"></div></div>
+<div id="rxhear" class="small muted">Microphone is off.</div>
+<div id="rxpieces" class="pieces" aria-label="Pieces received"></div>
+<div id="rxstatus" class="status pad" role="status" aria-live="polite" style="margin-top:12px">Press “Start listening”. Nothing is accepted without a matching SHA-256 check.</div>
+</div>
+
+<div class="card"><h2>Spoken-word transcript</h2>
+<p class="muted small">Filled in automatically when “Also type spoken words” is on. You can also click here and use Windows voice typing (<kbd>Win</kbd>+<kbd>H</kbd>), or paste a transcript. It is checked automatically as words arrive.</p>
+<textarea id="transcript" class="code receiver" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="apple garden lemon ..."></textarea>
+<div id="interim" class="small muted"></div>
+<div class="controls pad"><button id="decode" class="blue">Decode &amp; verify words</button><button id="cleartranscript" class="quiet">Clear transcript</button></div>
+</div>
+
+<div class="card"><h2>Recovered source code</h2>
+<textarea id="recovered" class="code code-out" spellcheck="false" readonly aria-label="Recovered exact source code" placeholder="Verified source code appears here."></textarea>
+<div class="controls pad"><button id="copycode" disabled>Copy verified code</button><button id="savecode" disabled class="blue">Save code to file</button><button id="rxreset" class="quiet">Start a new transfer</button></div>
+</div>
+</div>
+
+<aside>
+<div class="card"><h2>Verification</h2><div class="stats">
+<div class="stat"><strong id="recvwords">0</strong><span>Recognised code words</span></div>
+<div class="stat"><strong id="recvignored">0</strong><span>Other transcribed words</span></div>
+<div class="stat"><strong id="recvbytes">—</strong><span>Recovered original bytes</span></div>
+<div class="stat"><strong id="recvsha">—</strong><span>SHA-256 match</span></div>
+</div></div>
+<div class="card"><h2>If nothing is heard</h2>
+<ol class="checklist">
+<li>Use <b>Chrome</b> or <b>Edge</b>, and open the page from its <b>https://</b> link or as a file. Browsers block the microphone on plain <b>http://</b> pages.</li>
+<li>Press <b>Start listening</b> and choose <b>Allow</b>. If you blocked it before: click the icon left of the address bar → <b>Microphone</b> → <b>Allow</b>, then reload.</li>
+<li>Windows: <b>Settings → Privacy &amp; security → Microphone</b>: turn on <b>Microphone access</b> and <b>Let desktop apps access your microphone</b>.</li>
+<li>Pick the right <b>Microphone</b> above. Talk: the level bar must move. If it doesn’t, pick another one.</li>
+<li>On the sending laptop turn the volume up (70–100%) and press <b>Test beep</b>.</li>
+<li>Noisy or echoey room? Choose <b>Safe</b> speed on the sender.</li>
+</ol></div>
+</aside></div></section>
+
+<section id="help" class="panel" role="tabpanel" aria-labelledby="tab-help"><div class="card">
+<h2>Three ways to move code</h2>
+<div class="step"><span class="circle">1</span><p><strong>Sound signal · recommended, exact</strong>The code is packed (zipped when that makes it smaller), cut into pieces of 48 bytes and played as beeps. Each beep is one of 16 pitches and carries 4 bits. Every piece carries 16 bytes of Reed-Solomon repair data, so up to 8 wrongly heard bytes per piece are fixed automatically, plus a CRC-32 check. The receiver collects pieces in any order, over as many repeats as needed, then checks the SHA-256 fingerprint of the whole text. Fast ≈ 7.7, Normal ≈ 5.1, Safe ≈ 3.4 bytes of packed code per second.</p></div>
+<div class="step"><span class="circle">2</span><p><strong>Spoken verified words · slower, exact when it passes</strong>Each byte becomes two of 16 ordinary words. The receiving page can listen and type them itself (browser speech recognition, Chrome and Edge, needs internet), or you can use Windows voice typing. Close mis-hearings such as “kitchen” for “kitten” are accepted; anything else must pass the SHA-256 check.</p></div>
+<div class="step"><span class="circle">3</span><p><strong>Direct commands · best effort</strong>Reads names and punctuation aloud (“open parenthesis”…). Voice typing may change spacing, capitals and symbols, so check the result by hand.</p></div>
+<h3>Why the receiving laptop didn’t hear anything before</h3>
+<p>Version 1 of this page never switched the microphone on by itself. It only showed a text box and relied on Windows voice typing (<kbd>Win</kbd>+<kbd>H</kbd>) to type into it. If the box wasn’t clicked first, voice typing wasn’t started, Windows had the microphone blocked or set to another device, or voice typing timed out during a pause, nothing was typed. Version 2 listens with its own microphone connection, shows the sound level so you can see it is hearing, and turns off the browser’s noise suppression, which otherwise treats steady beeps as background noise and removes them.</p>
+<h3>What a web page can and cannot do</h3>
+<p>It can ask for the microphone (you press Allow once), pick which microphone or speaker to use, and show how loud it hears things. It cannot change your laptop’s system volume or Windows sound settings, and it cannot start the microphone without one click from you the first time — browsers require that for your privacy.</p>
+<h3>Privacy</h3>
+<p>The sound signal and the checks run entirely inside the page; nothing is uploaded. Spoken-word recognition (browser or Windows voice typing) is done by Google’s or Microsoft’s online service, so don’t use that option for confidential code without checking your rules.</p>
+<h3>Limits</h3>
+<p>Up to 1 MB of text per transfer (small snippets are practical: about 1,500 characters of code take about 3 minutes at Normal speed). Line endings, tabs, capitals and Unicode arrive exactly; the file name, file permissions and non-UTF-8 encodings do not.</p>
+</div></section>
+<div class="note-footer">CodeCast 2.0 • One self-contained HTML file • No account, no server, no tracking</div>
+</main>
