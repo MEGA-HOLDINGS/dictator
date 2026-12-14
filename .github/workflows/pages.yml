@@ -29,6 +29,9 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
+      # Give GitHub's artifact service time to index the finalized Pages bundle.
+      - name: Wait for Pages artifact availability
+        run: sleep 15
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
